@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Text;
 using Termina.Hosting;
+using Termina.Terminal;
 
 if (args.Contains("--help") || args.Contains("-h"))
 {
@@ -56,6 +57,10 @@ try
     builder.Services.AddSingleton(new PromptHistory(IsOff("CSAGENT_TUI_HISTORY") ? null : PromptHistory.DefaultPath));
     builder.Services.AddSingleton(new UiOptions(mouse));
     builder.Services.AddSingleton<SystemClipboard>();
+    // What Termina would make by itself. The page needs it, to have the whole screen drawn again after a resize.
+    var screen = new DiffingTerminal(new AnsiTerminal(useAlternateScreen: false));
+    builder.Services.AddSingleton(screen);
+    builder.Services.AddSingleton<IAnsiTerminal>(screen);
     TerminaRuntimeOptions runtime = new();
     builder.Services.AddTermina("/", termina =>
     {

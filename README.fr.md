@@ -31,6 +31,7 @@ Pour un serveur déjà lancé : `csagent-tui --url http://localhost:5050`, avec 
 | `F1` à `F9` | Changer d'onglet |
 | `Ctrl+O` | Voir en entier la sortie du dernier outil (`Échap` pour fermer) |
 | `Ctrl+Y` / `Ctrl+N` ou `Échap` | Autoriser / refuser un outil |
+| `Ctrl+L` | Redessiner l'écran |
 | `Échap` | Arrêter la demande en cours, ou effacer le message |
 | `exit`, ou `Ctrl+C` deux fois | Quitter |
 

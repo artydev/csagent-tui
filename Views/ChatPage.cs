@@ -11,10 +11,11 @@ namespace CsAgentTui;
 /// <param name="Mouse">Whether the mouse is ours: else the terminal sends the wheel as the arrows.</param>
 public sealed record UiOptions(bool Mouse);
 
-public sealed class ChatViewModel(Workspace work, PromptHistory history, UiOptions options, SystemClipboard clipboard, MouseInput mouse) : ReactiveViewModel
+public sealed class ChatViewModel(Workspace work, PromptHistory history, UiOptions options, SystemClipboard clipboard, MouseInput mouse, DiffingTerminal screen) : ReactiveViewModel
 {
     public SystemClipboard Clipboard { get; } = clipboard;
     public MouseInput Mouse { get; } = mouse;
+    public DiffingTerminal Screen { get; } = screen;
     public Workspace Work { get; } = work;
     public PromptHistory History { get; } = history;
     public UiOptions Options { get; } = options;
@@ -47,6 +48,9 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
     private TabBar? _bar;
     private string? _notice;      // a word in the status line, for a moment
     private Timer? _noticeEnd;
+    private Timer? _resizeEnd;
+    private Timer? _sizeWatch;
+    private (int Width, int Height) _size;
 
     private ChatTab Tab => _tabs[_active];
     private PromptHistory History => ViewModel.History;
@@ -65,6 +69,17 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             else Tab.Transcript.ScrollDown(3);
         }).DisposeWith(Subscriptions);
 
+        ViewModel.Input.OfType<IInputEvent, ResizeEvent>().Subscribe(_ => OnResize()).DisposeWith(Subscriptions);
+        // On Windows, Termina 0.17.1 may only see a new size at the next key: what the resize puts in the input wakes it
+        // up, and it then waits for a key. So the size is watched here as well.
+        _size = WindowSize();
+        _sizeWatch = new Timer(_ =>
+        {
+            var size = WindowSize();
+            if (size == _size) return;
+            _size = size;
+            Post(OnResize);
+        }, null, 100, 100);
         ViewModel.Input.OfType<IInputEvent, PasteEvent>().Subscribe(paste => Tab.Input.HandlePaste(paste)).DisposeWith(Subscriptions);
         if (ViewModel.Options.Mouse)
         {
@@ -82,9 +97,37 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
     {
         ViewModel.Mouse.Pointed -= OnPointer;
         _noticeEnd?.Dispose();
+        _sizeWatch?.Dispose();
+        _resizeEnd?.Dispose();
         // The layout on screen disposes of its own nodes, and they are those of the active tab.
         foreach (var tab in _tabs) tab.Dispose(nodes: tab != Tab);
         base.Dispose();
+    }
+
+    /// <summary>
+    /// Termina draws once for a new size, with the layout of the old one, then only what changes. But a terminal moves
+    /// and cuts what it shows while its window is dragged, also after that: the whole screen is drawn again now, and
+    /// twice more once the size has settled.
+    /// </summary>
+    private void OnResize()
+    {
+        _selection.Clear();   // its rows and columns are no longer those of the text
+        Post(Redraw);
+        _resizeEnd?.Dispose();
+        var left = 2;
+        _resizeEnd = new Timer(_ => { if (Interlocked.Decrement(ref left) >= 0) Post(Redraw); }, null, 200, 600);
+    }
+
+    private (int Width, int Height) WindowSize()
+    {
+        try { return (Console.WindowWidth, Console.WindowHeight); }
+        catch (IOException) { return _size; }
+    }
+
+    private void Redraw()
+    {
+        ViewModel.Screen.ForceFullRefresh();
+        ViewModel.RequestRedraw();
     }
 
     // Built again when the tab changes, or what is in the place of its transcript.
@@ -242,6 +285,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             return;
         }
         if (TabOf(key) is >= 0 and var wanted) { Activate(wanted); return; }
+        if (ctrl && key.Key == ConsoleKey.L) { Redraw(); return; }
         if (ctrl && key.Key == ConsoleKey.T) { NewTab(); return; }
 
         if (client.IsAsking)
