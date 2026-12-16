@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>csagent-tui — Documentation</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --code-bg: #f6f8fa;
+    --accent: #0969da;
+    --table-head-bg: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --code-bg: #161b22;
+      --accent: #58a6ff;
+      --table-head-bg: #161b22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+  h1 {
+    font-size: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: .4rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: .3rem;
+    margin-top: 2.2rem;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+    font-size: .9em;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .1em .35em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: .9em;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .45rem .8rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--table-head-bg); font-weight: 600; }
+  ul { padding-left: 1.6rem; }
+  li { margin: .25rem 0; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>csagent-tui</h1>
+
+<p>Interface terminal plein écran pour <a href="https://github.com/artydev/CSAgent">CSAgent</a>, dessinée avec
+<a href="https://github.com/Aaronontheweb/termina">Termina</a>. C'est un programme séparé qui pilote <code>csagent --api</code> :
+CSAgent lui-même n'a aucune dépendance ni modification.</p>
+
+<pre><code>$env:ALBERT_API_KEY = "votre-cle"
+$env:CSAGENT_EXE = "C:\chemin\vers\CsAgent.exe"   # inutile s'il est à côté de csagent-tui ou dans le PATH
+csagent-tui --mem mon_projet</code></pre>
+
+<p><code>csagent-tui</code> démarre CSAgent dans le dossier courant (port libre, clé créée pour l'occasion) et l'arrête en
+quittant. Les options de CSAgent sont transmises (<code>--mem</code>, <code>--model</code>, <code>--endpoint</code>, <code>--mcp-config</code>, <code>--yes</code>...).
+Pour un serveur déjà lancé : <code>csagent-tui --url http://localhost:5050</code>, avec sa clé dans <code>CSAGENT_API_KEY</code>.</p>
+
+<p><code>--dry-run</code> est refusé : CSAgent 0.9.23 l'ignore en mode <code>--api</code>.</p>
+
+<table>
+<thead>
+<tr><th>Touche</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Entrée</code></td><td>Envoyer</td></tr>
+<tr><td><code>Maj+Entrée</code></td><td>Nouvelle ligne (<code>Ctrl+J</code> si le terminal ne distingue pas <code>Maj+Entrée</code>)</td></tr>
+<tr><td><code>↑</code> / <code>↓</code></td><td>Messages précédents ; tapez d'abord quelques lettres pour chercher</td></tr>
+<tr><td>Molette, <code>Page préc.</code> / <code>Page suiv.</code></td><td>Défiler</td></tr>
+<tr><td><code>Ctrl+S</code></td><td>Sessions : ouvrir, chercher, créer, supprimer</td></tr>
+<tr><td><code>Ctrl+T</code> / <code>Ctrl+W</code></td><td>Nouvel onglet / fermer l'onglet</td></tr>
+<tr><td><code>F1</code> à <code>F9</code></td><td>Changer d'onglet</td></tr>
+<tr><td><code>Ctrl+O</code></td><td>Voir en entier la sortie du dernier outil (<code>Échap</code> pour fermer)</td></tr>
+<tr><td><code>Ctrl+Y</code> / <code>Ctrl+N</code> ou <code>Échap</code></td><td>Autoriser / refuser un outil</td></tr>
+<tr><td><code>Échap</code></td><td>Arrêter la demande en cours, ou effacer le message</td></tr>
+<tr><td><code>exit</code>, ou <code>Ctrl+C</code> deux fois</td><td>Quitter</td></tr>
+</tbody>
+</table>
+
+<p>Les 500 derniers messages sont gardés d'un lancement à l'autre, en clair, dans <code>%APPDATA%\csagent-tui\history.jsonl</code>
+(<code>~/.config/csagent-tui</code> sous Linux). Un message qui commence par une espace n'est pas gardé ;
+<code>CSAGENT_TUI_HISTORY=off</code> désactive le fichier.</p>
+
+<p>Avec la souris : faites glisser pour sélectionner, le texte est copié au relâchement (sans les cadres ni la barre de
+défilement) ; un double-clic prend un mot, un clic droit colle, et un clic sur un onglet l'affiche. La sélection porte sur ce qui est
+visible à l'écran. Si un terminal ne s'y prête pas, <code>CSAGENT_TUI_MOUSE=off</code> lui rend la souris : il sélectionne lui-même, les
+flèches font défiler et l'historique passe sur <code>Ctrl+↑</code> / <code>Ctrl+↓</code>.</p>
+
+<h2>Sessions</h2>
+
+<p>Une session est un dossier du dossier courant (<code>agent_memory</code> par défaut), comme dans CSAgent. <code>Ctrl+S</code> en affiche la liste,
+la plus récente d'abord : <code>↑</code> <code>↓</code> puis <code>Entrée</code> pour ouvrir, quelques lettres pour chercher ou pour nommer une nouvelle
+session, <code>Ctrl+D</code> pour supprimer (après confirmation ; seuls les fichiers de la session sont effacés). À l'ouverture, les
+derniers messages sont réaffichés. <code>csagent-tui --mem nom</code> ouvre directement une session. Avec <code>--url</code>, les sessions
+sont celles du serveur et ne se changent pas d'ici.</p>
+
+<h2>Onglets</h2>
+
+<p><code>Ctrl+T</code> ouvre un onglet avec un autre agent, sur la session de votre choix ; chacun a son CSAgent, sa conversation et son
+message en cours, et tous travaillent en même temps. <code>F1</code> à <code>F9</code> (ou <code>Ctrl+Page préc.</code> / <code>Ctrl+Page suiv.</code>) changent d'onglet et
+<code>Ctrl+W</code> ferme l'onglet courant. Dans la barre : une animation quand l'agent travaille, <code>!</code> quand il attend une autorisation,
+<code>✓</code> quand il a fini sans que vous l'ayez vu. <code>Ctrl+Y</code> ne répond qu'à l'onglet affiché.</p>
+
+<p>Les agents travaillent dans le même dossier. Si un fichier change pendant qu'une autorisation attend, la modification est
+recalculée et redemandée. Évitez quand même de leur confier les mêmes fichiers.</p>
+
+<h2>Modifications de fichiers</h2>
+
+<p>Avant <code>write_file</code>, <code>edit_file</code>, <code>delete_file</code> ou <code>move_file</code>, la modification s'affiche sous forme de diff, calculé
+comme le fera CSAgent. Les flèches, <code>Page préc.</code> / <code>Page suiv.</code>, <code>Début</code> et <code>Fin</code> le parcourent. Les caractères
+invisibles sont écrits en clair, et un chemin hors du dossier de travail est signalé. Avec <code>--url</code>, l'appel brut
+est affiché à la place : les fichiers du serveur ne sont pas forcément ceux de ce dossier.</p>
+
+<p>Les couleurs et les noms affichés des outils sont réunis dans <code>Style/Theme.cs</code>. <code>CSAGENT_TUI_THEME</code> choisit le thème :
+<code>dracula</code> (par défaut), <code>obsidian-code</code> (comme le thème de Notepad++ et Visual Studio), <code>obsidian</code> (comme
+l'application de notes), <code>vivid</code> ou <code>calm</code>. Les trois premiers ont leur propre fond ; les deux autres gardent celui du terminal.</p>
+
+<h2>Organisation du code</h2>
+
+<ul>
+<li><code>Program.cs</code> : options de la ligne de commande et démarrage</li>
+<li><code>Agent/</code> : lancement de <code>csagent --api</code>, échanges avec lui, calcul des modifications de fichiers</li>
+<li><code>Sessions/</code> : sessions de CSAgent et historique des messages saisis</li>
+<li><code>Views/</code> : ce qui s'affiche (page, onglets, barre de titre, listes, diffs)</li>
+<li><code>Input/</code> : souris, sélection, presse-papiers, Maj+Entrée</li>
+<li><code>Style/</code> : thèmes et mise en forme du Markdown</li>
+</ul>
+
+<p>Compilation : <code>dotnet publish -c Release -r win-x64 -o publish</code></p>
+
+</main>
+</body>
+</html>
