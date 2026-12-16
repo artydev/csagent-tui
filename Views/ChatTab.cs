@@ -153,6 +153,14 @@ public sealed class ChatTab : IChatView
     public bool ScrollTranscript(ConsoleKeyInfo key) =>
         _transcript.HandleInput(key, Math.Max(4, Console.WindowHeight - 6 - TitleBar.Rows), Math.Max(20, Console.WindowWidth - 1));
 
+    /// <summary>Empties the transcript. The conversation itself, which CSAgent keeps, does not change.</summary>
+    public void ClearTranscript()
+    {
+        _transcript.Clear();
+        _transcript.AppendLine("");
+        _transcript.ScrollToBottom();
+    }
+
     public void ScrollToEnd() => _transcript.ScrollToBottom();
 
     /// <summary>The start of the transcript: where we are, then the end of the conversation, or the keys when there is none.</summary>
@@ -176,7 +184,7 @@ public sealed class ChatTab : IChatView
         foreach (var (key, use) in ((string, string)[])[
             ("Enter", "send"), ("Shift+Enter", "new line"), (history, "history (type first to search)"),
             (_host.Options.Mouse ? "PgUp PgDn" : "↑ ↓ PgUp PgDn", "scroll"), ("Ctrl+O", "full output of the last tool"),
-            ("Ctrl+S", "sessions"), ("Ctrl+T", "new tab, for another agent; F1 F2… to switch, Ctrl+W to close"), ("Mouse", _host.Options.Mouse ? "drag to copy, right-click to paste" : "left to the terminal"), ("Esc", "stop or clear"), ("exit", "quit")])
+            ("Ctrl+L", "clear the screen"), ("Ctrl+S", "sessions"), ("Ctrl+T", "new tab, for another agent; F1 F2… to switch, Ctrl+W to close"), ("Mouse", _host.Options.Mouse ? "drag to copy, right-click to paste" : "left to the terminal"), ("Esc", "stop or clear"), ("exit", "quit")])
         {
             _transcript.Append($"{key,-14}", Theme.Code);
             _transcript.AppendLine(use, Theme.Muted);

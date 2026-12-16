@@ -31,7 +31,7 @@ For a server that is already running: `csagent-tui --url http://localhost:5050`,
 | `F1` to `F9` | Switch tabs |
 | `Ctrl+O` | Full output of the last tool (`Esc` to close) |
 | `Ctrl+Y` / `Ctrl+N` or `Esc` | Allow / refuse a tool |
-| `Ctrl+L` | Draw the screen again |
+| `Ctrl+L` | Clear the screen (the agent still remembers the conversation) |
 | `Esc` | Stop the current request, or clear the message |
 | `exit`, or `Ctrl+C` twice | Quit |
 

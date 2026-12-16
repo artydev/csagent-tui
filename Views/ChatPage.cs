@@ -285,7 +285,17 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             return;
         }
         if (TabOf(key) is >= 0 and var wanted) { Activate(wanted); return; }
-        if (ctrl && key.Key == ConsoleKey.L) { Redraw(); return; }
+        if (ctrl && key.Key == ConsoleKey.L)
+        {
+            // Not under a question, a list or an output that hides the transcript: it would go unseen.
+            if (tab.Diff is null && tab.Picker is null && !client.IsAsking && !tab.IsOpening)
+            {
+                tab.ClearTranscript();
+                Notice("Screen cleared, the agent still remembers");
+            }
+            Redraw();
+            return;
+        }
         if (ctrl && key.Key == ConsoleKey.T) { NewTab(); return; }
 
         if (client.IsAsking)
