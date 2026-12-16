@@ -1,80 +1,96 @@
 # csagent-tui
 
-Interface terminal plein écran pour [CSAgent](https://github.com/artydev/CSAgent), dessinée avec
-[Termina](https://github.com/Aaronontheweb/termina). C'est un programme séparé qui pilote `csagent --api` :
-CSAgent lui-même n'a aucune dépendance ni modification.
+🌐 **English** · [Français](README.fr.md)
+
+A full-screen terminal interface for [CSAgent](https://github.com/artydev/CSAgent), drawn with
+[Termina](https://github.com/Aaronontheweb/termina). It is a separate program that drives `csagent --api`:
+CSAgent itself gains no dependency and is not modified.
+
+![csagent-tui: an agent has just edited a file](docs/screenshot.png)
 
 ```powershell
-$env:ALBERT_API_KEY = "votre-cle"
-$env:CSAGENT_EXE = "C:\chemin\vers\CsAgent.exe"   # inutile s'il est à côté de csagent-tui ou dans le PATH
-csagent-tui --mem mon_projet
+$env:ALBERT_API_KEY = "your-key"
+$env:CSAGENT_EXE = "C:\path\to\CsAgent.exe"   # not needed if it is next to csagent-tui or in the PATH
+csagent-tui --mem my_project
 ```
 
-`csagent-tui` démarre CSAgent dans le dossier courant (port libre, clé créée pour l'occasion) et l'arrête en
-quittant. Les options de CSAgent sont transmises (`--mem`, `--model`, `--endpoint`, `--mcp-config`, `--yes`...).
-Pour un serveur déjà lancé : `csagent-tui --url http://localhost:5050`, avec sa clé dans `CSAGENT_API_KEY`.
+`csagent-tui` starts CSAgent in the current folder (on a free port, with a key made for the occasion) and stops it
+when you quit. CSAgent's options are passed on (`--mem`, `--model`, `--endpoint`, `--mcp-config`, `--yes`...).
+For a server that is already running: `csagent-tui --url http://localhost:5050`, with its key in `CSAGENT_API_KEY`.
 
-`--dry-run` est refusé : CSAgent 0.9.23 l'ignore en mode `--api`.
+`--dry-run` is refused: CSAgent 0.9.23 ignores it in `--api` mode.
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| `Entrée` | Envoyer |
-| `Maj+Entrée` | Nouvelle ligne (`Ctrl+J` si le terminal ne distingue pas `Maj+Entrée`) |
-| `↑` / `↓` | Messages précédents ; tapez d'abord quelques lettres pour chercher |
-| Molette, `Page préc.` / `Page suiv.` | Défiler |
-| `Ctrl+S` | Sessions : ouvrir, chercher, créer, supprimer |
-| `Ctrl+T` / `Ctrl+W` | Nouvel onglet / fermer l'onglet |
-| `F1` à `F9` | Changer d'onglet |
-| `Ctrl+O` | Voir en entier la sortie du dernier outil (`Échap` pour fermer) |
-| `Ctrl+Y` / `Ctrl+N` ou `Échap` | Autoriser / refuser un outil |
-| `Échap` | Arrêter la demande en cours, ou effacer le message |
-| `exit`, ou `Ctrl+C` deux fois | Quitter |
+| `Enter` | Send |
+| `Shift+Enter` | New line (`Ctrl+J` if the terminal does not tell `Shift+Enter` apart) |
+| `↑` / `↓` | Earlier messages; type a few letters first to search |
+| Wheel, `PgUp` / `PgDn` | Scroll |
+| `Ctrl+S` | Sessions: open, search, create, delete |
+| `Ctrl+T` / `Ctrl+W` | New tab / close the tab |
+| `F1` to `F9` | Switch tabs |
+| `Ctrl+O` | Full output of the last tool (`Esc` to close) |
+| `Ctrl+Y` / `Ctrl+N` or `Esc` | Allow / refuse a tool |
+| `Esc` | Stop the current request, or clear the message |
+| `exit`, or `Ctrl+C` twice | Quit |
 
-Les 500 derniers messages sont gardés d'un lancement à l'autre, en clair, dans `%APPDATA%\csagent-tui\history.jsonl`
-(`~/.config/csagent-tui` sous Linux). Un message qui commence par une espace n'est pas gardé ;
-`CSAGENT_TUI_HISTORY=off` désactive le fichier.
+The last 500 messages are kept from one run to the next, in plain text, in `%APPDATA%\csagent-tui\history.jsonl`
+(`~/.config/csagent-tui` on Linux). A message that starts with a space is not kept;
+`CSAGENT_TUI_HISTORY=off` turns the file off.
 
-Avec la souris : faites glisser pour sélectionner, le texte est copié au relâchement (sans les cadres ni la barre de
-défilement) ; un double-clic prend un mot, un clic droit colle, et un clic sur un onglet l'affiche. La sélection porte sur ce qui est
-visible à l'écran. Si un terminal ne s'y prête pas, `CSAGENT_TUI_MOUSE=off` lui rend la souris : il sélectionne lui-même, les
-flèches font défiler et l'historique passe sur `Ctrl+↑` / `Ctrl+↓`.
+With the mouse: drag to select, and the text is copied when you release (without the frames or the scroll bar).
+A double-click takes a word, a right-click pastes, and a click on a tab shows it. The selection covers what is
+visible on the screen. If a terminal does not cope well with this, `CSAGENT_TUI_MOUSE=off` gives the mouse back to it:
+the terminal selects by itself, the arrows scroll, and the history moves to `Ctrl+↑` / `Ctrl+↓`.
 
 ## Sessions
 
-Une session est un dossier du dossier courant (`agent_memory` par défaut), comme dans CSAgent. `Ctrl+S` en affiche la liste,
-la plus récente d'abord : `↑` `↓` puis `Entrée` pour ouvrir, quelques lettres pour chercher ou pour nommer une nouvelle
-session, `Ctrl+D` pour supprimer (après confirmation ; seuls les fichiers de la session sont effacés). À l'ouverture, les
-derniers messages sont réaffichés. `csagent-tui --mem nom` ouvre directement une session. Avec `--url`, les sessions
-sont celles du serveur et ne se changent pas d'ici.
+A session is a folder inside the current folder (`agent_memory` by default), as in CSAgent. `Ctrl+S` lists them, most
+recent first: `↑` `↓` then `Enter` to open, a few letters to search or to name a new session, `Ctrl+D` to delete
+(after confirmation; only the session's own files are removed). When a session opens, its last messages are shown
+again. `csagent-tui --mem name` opens a session directly. With `--url`, the session belongs to the server and cannot
+be changed from here.
 
-## Onglets
+## Tabs
 
-`Ctrl+T` ouvre un onglet avec un autre agent, sur la session de votre choix ; chacun a son CSAgent, sa conversation et son
-message en cours, et tous travaillent en même temps. `F1` à `F9` (ou `Ctrl+Page préc.` / `Ctrl+Page suiv.`) changent d'onglet et
-`Ctrl+W` ferme l'onglet courant. Dans la barre : une animation quand l'agent travaille, `!` quand il attend une autorisation,
-`✓` quand il a fini sans que vous l'ayez vu. `Ctrl+Y` ne répond qu'à l'onglet affiché.
+`Ctrl+T` opens a tab with another agent, on the session of your choice. Each one has its own CSAgent, conversation and
+unsent message, and they all work at the same time. `F1` to `F9` (or `Ctrl+PgUp` / `Ctrl+PgDn`) switch tabs and
+`Ctrl+W` closes the current one. In the tab bar: an animation while the agent works, `!` when it waits for an approval,
+`✓` when it has finished and you have not seen it yet. `Ctrl+Y` only answers the tab on screen.
 
-Les agents travaillent dans le même dossier. Si un fichier change pendant qu'une autorisation attend, la modification est
-recalculée et redemandée. Évitez quand même de leur confier les mêmes fichiers.
+The agents work in the same folder. If a file changes while an approval is waiting, the change is worked out and asked
+again. Still, avoid giving them the same files.
 
-## Modifications de fichiers
+## File changes
 
-Avant `write_file`, `edit_file`, `delete_file` ou `move_file`, la modification s'affiche sous forme de diff, calculé
-comme le fera CSAgent. Les flèches, `Page préc.` / `Page suiv.`, `Début` et `Fin` le parcourent. Les caractères
-invisibles sont écrits en clair, et un chemin hors du dossier de travail est signalé. Avec `--url`, l'appel brut
-est affiché à la place : les fichiers du serveur ne sont pas forcément ceux de ce dossier.
+![A change waiting for approval](docs/approval.png)
 
-Les couleurs et les noms affichés des outils sont réunis dans `Style/Theme.cs`. `CSAGENT_TUI_THEME` choisit le thème :
-`dracula` (par défaut), `obsidian-code` (comme le thème de Notepad++ et Visual Studio), `obsidian` (comme
-l'application de notes), `vivid` ou `calm`. Les trois premiers ont leur propre fond ; les deux autres gardent celui du terminal.
+Before `write_file`, `edit_file`, `delete_file` or `move_file`, the change is shown as a diff, worked out the way
+CSAgent will do it. The arrows, `PgUp` / `PgDn`, `Home` and `End` move through it. Invisible characters are written
+out, and a path outside the working folder is pointed out. With `--url`, the raw call is shown instead: the server's
+files are not necessarily the ones in this folder.
 
-## Organisation du code
+## Themes
 
-- `Program.cs` : options de la ligne de commande et démarrage
-- `Agent/` : lancement de `csagent --api`, échanges avec lui, calcul des modifications de fichiers
-- `Sessions/` : sessions de CSAgent et historique des messages saisis
-- `Views/` : ce qui s'affiche (page, onglets, barre de titre, listes, diffs)
-- `Input/` : souris, sélection, presse-papiers, Maj+Entrée
-- `Style/` : thèmes et mise en forme du Markdown
+`CSAGENT_TUI_THEME` picks the theme: `dracula` (default), `obsidian-code` (like the Notepad++ and Visual Studio
+theme), `obsidian` (like the note-taking application), `vivid` or `calm`. The first three have their own background;
+the other two keep the terminal's. The colours, and the names shown for the tools, are all in `Style/Theme.cs`.
 
-Compilation : `dotnet publish -c Release -r win-x64 -o publish`
+## Building
+
+With the .NET 10 SDK and, for the native executable, the C++ build tools of Visual Studio:
+
+```powershell
+dotnet publish -c Release -r win-x64 -o publish
+```
+
+- `Program.cs`: command-line options and start-up
+- `Agent/`: starts `csagent --api`, talks to it, works out the file changes
+- `Sessions/`: CSAgent's sessions and the history of sent messages
+- `Views/`: what is on screen (page, tabs, title bar, lists, diffs)
+- `Input/`: mouse, selection, clipboard, Shift+Enter
+- `Style/`: themes and Markdown formatting
+
+## License
+
+MIT, see [LICENSE](LICENSE).
