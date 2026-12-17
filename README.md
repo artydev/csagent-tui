@@ -31,6 +31,7 @@ For a server that is already running: `csagent-tui --url http://localhost:5050`,
 | `F1` to `F9` | Switch tabs |
 | `Ctrl+O` | Full output of the last tool (`Esc` to close) |
 | `Ctrl+Y` / `Ctrl+N` or `Esc` | Allow / refuse a tool |
+| `Ctrl+P` | Attach the image in the clipboard (a right-click does it too, when there is no text) |
 | `Ctrl+L` | Clear the screen (the agent still remembers the conversation) |
 | `Esc` | Stop the current request, or clear the message |
 | `exit`, or `Ctrl+C` twice | Quit |
@@ -43,6 +44,13 @@ With the mouse: drag to select, and the text is copied when you release (without
 A double-click takes a word, a right-click pastes, and a click on a tab shows it. The selection covers what is
 visible on the screen. If a terminal does not cope well with this, `CSAGENT_TUI_MOUSE=off` gives the mouse back to it:
 the terminal selects by itself, the arrows scroll, and the history moves to `Ctrl+↑` / `Ctrl+↓`.
+
+## Images
+
+Copy a picture (`Win+Shift+S`, a browser...), press `Ctrl+P`, then write your question. The image goes with that message
+only, and `Esc` removes it. CSAgent then uses its vision model for that message (`gemma-4-31b-it`, or the one given with
+`--vision-model`) and goes back to the usual one afterwards. 10 MB at most. On Linux, this needs `xclip` or
+`wl-clipboard`.
 
 ## Sessions
 

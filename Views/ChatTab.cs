@@ -49,6 +49,9 @@ public sealed class ChatTab : IChatView
     /// <summary>The end of a request that the user has not seen: the tab was not the one on screen.</summary>
     public bool Unseen { get; set; }
 
+    /// <summary>Goes with the next message.</summary>
+    public PastedImage? Image { get; set; }
+
     private FileChange? _shown;
 
     public ChatTab(SessionManager sessions, ITabHost host)
@@ -76,6 +79,7 @@ public sealed class ChatTab : IChatView
         get
         {
             _box.WithBorderColor(Question is not null ? Theme.Attention : _status.Length > 0 ? Theme.Working : IsViewing || Picker is not null ? Theme.Muted : Theme.Accent);
+            _box.WithTitle(Image is null ? "─" : $" + image {Image.Size} · Esc to remove ");
             return _box.HeightAuto(3, 10);
         }
     }
@@ -184,7 +188,7 @@ public sealed class ChatTab : IChatView
         foreach (var (key, use) in ((string, string)[])[
             ("Enter", "send"), ("Shift+Enter", "new line"), (history, "history (type first to search)"),
             (_host.Options.Mouse ? "PgUp PgDn" : "↑ ↓ PgUp PgDn", "scroll"), ("Ctrl+O", "full output of the last tool"),
-            ("Ctrl+L", "clear the screen"), ("Ctrl+S", "sessions"), ("Ctrl+T", "new tab, for another agent; F1 F2… to switch, Ctrl+W to close"), ("Mouse", _host.Options.Mouse ? "drag to copy, right-click to paste" : "left to the terminal"), ("Esc", "stop or clear"), ("exit", "quit")])
+            ("Ctrl+L", "clear the screen"), ("Ctrl+S", "sessions"), ("Ctrl+T", "new tab, for another agent; F1 F2… to switch, Ctrl+W to close"), ("Mouse", _host.Options.Mouse ? "drag to copy, right-click to paste" : "left to the terminal"), ("Ctrl+P", "attach the image in the clipboard"), ("Esc", "stop or clear"), ("exit", "quit")])
         {
             _transcript.Append($"{key,-14}", Theme.Code);
             _transcript.AppendLine(use, Theme.Muted);

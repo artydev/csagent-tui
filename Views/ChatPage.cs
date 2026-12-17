@@ -218,15 +218,34 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             case PointerKind.Drag: _selection.Drag(pointer.X, pointer.Y); break;
             case PointerKind.Release when _selection.Release() is { Length: > 0 } text: Copy(text); break;
             case PointerKind.RightPress:
-                if (Tab.Picker is null && ViewModel.Clipboard.Read() is { Length: > 0 } paste)
-                {
-                    History.Reset();
-                    Tab.Input.HandlePaste(new PasteEvent(paste));
-                }
+                if (Tab.Picker is null) Paste();
                 break;
         }
         ViewModel.RequestRedraw();
     });
+
+    /// <summary>The text of the clipboard, or else its picture.</summary>
+    private void Paste()
+    {
+        if (ViewModel.Clipboard.Read() is not { Length: > 0 } text) { Attach(); return; }
+        History.Reset();
+        Tab.Input.HandlePaste(new PasteEvent(text));
+    }
+
+    private void Attach()
+    {
+        var tab = Tab;
+        _ = Task.Run(() =>
+        {
+            var image = ViewModel.Clipboard.ReadImage();
+            Post(() =>
+            {
+                if (image is null) Notice("No image in the clipboard");
+                else if (image.Png.Length > PastedImage.MaxBytes) Notice($"This image is too big ({image.Size}): {PastedImage.MaxBytes / 1048576} MB at most");
+                else { tab.Image = image; Changed(tab); }
+            });
+        });
+    }
 
     private void Copy(string text)
     {
@@ -257,7 +276,8 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
         }
         _quitAsked = false;
         if (tab.Sessions.CanSwitch && tab.Sessions.Current is null) return;   // no session chosen yet
-        if (!tab.Client.Submit(text)) return;
+        if (!tab.Client.Submit(text, tab.Image)) return;
+        tab.Image = null;
         History.Add(text);
         tab.Input.Clear();
         tab.ScrollToEnd();
@@ -323,11 +343,14 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             else if (!tab.IsOpening) tab.Pick(name => WhereIsOpen(name) is not null);
             return;
         }
+        if (ctrl && key.Key == ConsoleKey.P) { Attach(); return; }
+        // Most terminals paste by themselves, and only text: this is for those that pass the key on.
+        if (ctrl && key.Key == ConsoleKey.V) { Paste(); return; }
         if (ctrl && key.Key == ConsoleKey.W) { CloseTab(); return; }
         if (key.Key == ConsoleKey.Escape)
         {
             if (client.IsBusy) client.Stop();
-            else { History.Reset(); input.Clear(); }
+            else { History.Reset(); input.Clear(); tab.Image = null; Changed(tab); }
             return;
         }
 
@@ -354,6 +377,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             }
             // The draft stays until the turn is over. "exit" quits at any time.
             if ((client.IsBusy || tab.IsOpening) && !input.Text.Trim().Equals("exit", StringComparison.OrdinalIgnoreCase)) return;
+            if (tab.Image is not null && input.Text.Trim().Length == 0) { Notice("Write what you want to know about the image"); return; }
         }
         var before = input.Text;
         input.HandleInput(key);

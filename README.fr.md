@@ -31,6 +31,7 @@ Pour un serveur déjà lancé : `csagent-tui --url http://localhost:5050`, avec 
 | `F1` à `F9` | Changer d'onglet |
 | `Ctrl+O` | Voir en entier la sortie du dernier outil (`Échap` pour fermer) |
 | `Ctrl+Y` / `Ctrl+N` ou `Échap` | Autoriser / refuser un outil |
+| `Ctrl+P` | Joindre l'image du presse-papiers (le clic droit le fait aussi, quand il n'y a pas de texte) |
 | `Ctrl+L` | Effacer l'écran (l'agent garde la conversation en mémoire) |
 | `Échap` | Arrêter la demande en cours, ou effacer le message |
 | `exit`, ou `Ctrl+C` deux fois | Quitter |
@@ -43,6 +44,13 @@ Avec la souris : faites glisser pour sélectionner, le texte est copié au relâ
 défilement) ; un double-clic prend un mot, un clic droit colle, et un clic sur un onglet l'affiche. La sélection porte sur ce qui est
 visible à l'écran. Si un terminal ne s'y prête pas, `CSAGENT_TUI_MOUSE=off` lui rend la souris : il sélectionne lui-même, les
 flèches font défiler et l'historique passe sur `Ctrl+↑` / `Ctrl+↓`.
+
+## Images
+
+Copiez une image (`Win+Maj+S`, un navigateur...), appuyez sur `Ctrl+P`, puis écrivez votre question. L'image accompagne
+ce message seulement, et `Échap` la retire. CSAgent utilise alors son modèle de vision pour ce message
+(`gemma-4-31b-it`, ou celui de `--vision-model`), puis revient au modèle habituel. 10 Mo au plus. Sous Linux, il faut
+`xclip` ou `wl-clipboard`.
 
 ## Sessions
 

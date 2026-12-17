@@ -104,14 +104,14 @@ public sealed class ChatClient : IDisposable
     }
 
     /// <summary>Starts a turn. False when one is already running: the server holds one conversation.</summary>
-    public bool Submit(string prompt)
+    public bool Submit(string prompt, PastedImage? image = null)
     {
         if (string.IsNullOrWhiteSpace(prompt)) return false;
         lock (_lock)
         {
             if (_run is not null) return false;
             var run = _run = new CancellationTokenSource();
-            _current = Task.Run(() => RunAsync(prompt, run));
+            _current = Task.Run(() => RunAsync(prompt, image, run));
         }
         return true;
     }
@@ -161,14 +161,22 @@ public sealed class ChatClient : IDisposable
         });
     }
 
-    private async Task RunAsync(string prompt, CancellationTokenSource run)
+    private async Task RunAsync(string prompt, PastedImage? image, CancellationTokenSource run)
     {
         try
         {
             Add(EntryKind.User, prompt);
+            if (image is not null) Add(EntryKind.Detail, $"  + image {image.Size}");
             View?.SetStatus("Working");
             _clock.Restart();
             using var form = new MultipartFormDataContent { { new StringContent(prompt), "prompt" } };
+            if (image is not null)
+            {
+                // CSAgent then takes its vision model for this message, by itself.
+                var picture = new ByteArrayContent(image.Png);
+                picture.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+                form.Add(picture, "image", "clipboard.png");
+            }
             using var request = new HttpRequestMessage(HttpMethod.Post, "/api/chat") { Content = form };
             using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, run.Token);
             if (!response.IsSuccessStatusCode)
