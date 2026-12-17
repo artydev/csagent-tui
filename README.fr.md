@@ -20,10 +20,18 @@ CSAgent lui-même n'a aucune dépendance ni modification.
 - **Cinq [thèmes](#thèmes)**, Dracula par défaut
 - **Un seul exécutable natif** : pas de .NET à installer pour l'utiliser
 
+## Téléchargement
+
+Pour Windows x64, prenez le zip `win-x64` de la
+[dernière version](https://github.com/artydev/csagent-tui/releases/latest) et extrayez-le dans le dossier de votre choix.
+Il n'y a rien à installer. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
+
+Pour un autre système, ou pour modifier le code, voir [Compilation](#compilation).
+
 ## Démarrage
 
-Il vous faut [CSAgent](https://github.com/artydev/CSAgent) et une clé pour son modèle. Pour obtenir `csagent-tui`
-lui-même, voir [Compilation](#compilation).
+Il vous faut [CSAgent](https://github.com/artydev/CSAgent) et une clé pour son modèle. Mettez `CsAgent.exe` à côté de
+`csagent-tui.exe`, ou donnez son chemin comme ci-dessous, puis lancez depuis le dossier de votre projet :
 
 ```powershell
 $env:ALBERT_API_KEY = "votre-cle"
