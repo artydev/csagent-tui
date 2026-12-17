@@ -16,6 +16,10 @@ public interface ITabHost
     /// <summary>Something of the tab changed: its state, or with <paramref name="layout"/> what takes the place of its transcript.</summary>
     void Changed(ChatTab tab, bool layout = false);
     void Send(ChatTab tab, string text);
+    /// <summary>The agent has finished its turn.</summary>
+    void Finished(ChatTab tab);
+    /// <summary>The agent waits for a yes or a no.</summary>
+    void Asking(ChatTab tab);
 }
 
 public enum TabState { Idle, Working, Asking, Finished }
@@ -52,6 +56,12 @@ public sealed class ChatTab : IChatView
     /// <summary>Goes with the next message.</summary>
     public PastedImage? Image { get; set; }
 
+    /// <summary>Sent while the agent was working: they go one by one, each when the turn before is over.</summary>
+    public List<(string Text, PastedImage? Image)> Waiting { get; } = [];
+
+    /// <summary>The last text of the agent, as it wrote it.</summary>
+    public string? LastAnswer { get; private set; }
+
     private FileChange? _shown;
 
     public ChatTab(SessionManager sessions, ITabHost host)
@@ -64,8 +74,24 @@ public sealed class ChatTab : IChatView
         _box = new PanelNode().WithTitle("─").WithBorder(BorderStyle.Rounded).WithContent(Layouts.Horizontal()
             .WithChild(new TextNode("❯ ").WithForeground(Theme.Prompt).Width(2))
             .WithChild(Input));
-        _submitted = Input.Submitted.Subscribe(text => _host.Send(this, text));
+        _submitted = Input.Submitted.Subscribe(text => { if (_taking) _taken = text; else _host.Send(this, text); });
         Client.View = this;
+    }
+
+    private bool _taking;
+    private string _taken = "";
+
+    /// <summary>
+    /// Empties the message box and gives what was in it. A long paste only shows as "[Pasted 12 lines]" in its Text: the
+    /// whole of it comes out when the message is submitted, so this does that, without sending it.
+    /// </summary>
+    public string TakeDraft()
+    {
+        (_taking, _taken) = (true, "");
+        try { Input.HandleInput(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false)); }
+        finally { _taking = false; }
+        Input.Clear();
+        return _taken;
     }
 
     public string Name => Sessions.Current ?? (Sessions.CanSwitch ? "new" : Client.Url.Authority);
@@ -79,7 +105,14 @@ public sealed class ChatTab : IChatView
         get
         {
             _box.WithBorderColor(Question is not null ? Theme.Attention : _status.Length > 0 ? Theme.Working : IsViewing || Picker is not null ? Theme.Muted : Theme.Accent);
-            _box.WithTitle(Image is null ? "─" : $" + image {Image.Size} · Esc to remove ");
+            List<string> title = [];
+            if (Waiting.Count > 0)
+            {
+                var next = Markdown.Clean(Waiting[0].Text).Replace('\n', ' ').Trim();
+                title.Add($"{(Waiting.Count == 1 ? "" : Waiting.Count + " ")}waiting: {(next.Length > 40 ? next[..40] + "…" : next)}");
+            }
+            if (Image is not null) title.Add($"+ image {Image.Size}" + (Client.IsBusy ? "" : " · Esc to remove"));
+            _box.WithTitle(title.Count == 0 ? "─" : $" {string.Join(" · ", title)} ");
             return _box.HeightAuto(3, 10);
         }
     }
@@ -170,6 +203,7 @@ public sealed class ChatTab : IChatView
     /// <summary>The start of the transcript: where we are, then the end of the conversation, or the keys when there is none.</summary>
     public void ShowSession()
     {
+        LastAnswer = null;
         _transcript.Clear();
         _transcript.AppendLine("");
         var mcp = Sessions.McpFile is { } file ? $"MCP servers: {Markdown.Clean(Path.GetFileName(file))}" : null;
@@ -190,7 +224,7 @@ public sealed class ChatTab : IChatView
         foreach (var (key, use) in ((string, string)[])[
             ("Enter", "send"), ("Shift+Enter", "new line"), (history, "history (type first to search)"),
             (_host.Options.Mouse ? "PgUp PgDn" : "↑ ↓ PgUp PgDn", "scroll"), ("Ctrl+O", "full output of the last tool"),
-            ("Ctrl+L", "clear the screen"), ("Ctrl+S", "sessions"), ("Ctrl+T", "new tab, for another agent; F1 F2… to switch, Ctrl+W to close"), ("Mouse", _host.Options.Mouse ? "drag to copy, right-click to paste" : "left to the terminal"), ("Ctrl+P", "attach the image in the clipboard"), ("Esc", "stop or clear"), ("exit", "quit")])
+            ("Ctrl+K", "copy the last answer"), ("Ctrl+L", "clear the screen"), ("Ctrl+S", "sessions"), ("Ctrl+T", "new tab, for another agent; F1 F2… to switch, Ctrl+W to close"), ("Mouse", _host.Options.Mouse ? "drag to copy, right-click to paste" : "left to the terminal"), ("Ctrl+P", "attach the image in the clipboard"), ("Esc", "stop or clear"), ("exit", "quit")])
         {
             _transcript.Append($"{key,-14}", Theme.Code);
             _transcript.AppendLine(use, Theme.Muted);
@@ -203,11 +237,12 @@ public sealed class ChatTab : IChatView
 
     void IChatView.SetStatus(string text) => _host.Post(() =>
     {
+        var finished = text.Length == 0 && _status.Length > 0 && !IsOpening;
         if (text.Length == 0)
         {
             _ticker?.Dispose();
             _ticker = null;
-            if (_status.Length > 0 && !IsOpening) Unseen = true;   // the page clears it when the tab is on screen
+            if (finished) Unseen = true;   // the page clears it when the tab is on screen
         }
         else if (_ticker is null)
         {
@@ -216,6 +251,7 @@ public sealed class ChatTab : IChatView
         }
         _status = text;
         Redraw();
+        if (finished) _host.Finished(this);
     });
 
     void IChatView.SetQuestion(string? question, FileChange? change) => _host.Post(() =>
@@ -224,6 +260,7 @@ public sealed class ChatTab : IChatView
         if (question is null && Question is null) return;
         Question = question;
         Cover(change, viewing: false);
+        if (question is not null) _host.Asking(this);
     });
 
     void IChatView.AddChange(FileChange change, int lines, bool allowed) => _host.Post(() =>
@@ -255,6 +292,7 @@ public sealed class ChatTab : IChatView
         switch (kind)
         {
             case EntryKind.Assistant:
+                LastAnswer = text;
                 _transcript.AppendLine("");
                 foreach (var segment in Markdown.Render(text, Math.Max(20, Console.WindowWidth - 4))) _transcript.Append(segment);
                 break;

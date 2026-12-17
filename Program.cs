@@ -21,6 +21,7 @@ if (args.Contains("--help") || args.Contains("-h"))
         CSAGENT_API_KEY   key of the server given with --url, when it has one
         CSAGENT_TUI_MOUSE=off     leave the mouse to the terminal (it selects the text, and the arrows scroll)
         CSAGENT_TUI_THEME         dracula (default), obsidian-code, obsidian, vivid or calm
+        CSAGENT_TUI_ALERT=off     no sound when an agent finishes or waits for an answer
         CSAGENT_TUI_HISTORY=off   do not keep the messages sent from one run to the next
         """);
     return 0;
@@ -64,6 +65,7 @@ try
     builder.Services.AddSingleton(new PromptHistory(IsOff("CSAGENT_TUI_HISTORY") ? null : PromptHistory.DefaultPath));
     builder.Services.AddSingleton(new UiOptions(mouse));
     builder.Services.AddSingleton<SystemClipboard>();
+    builder.Services.AddSingleton(new Attention { IsOn = !IsOff("CSAGENT_TUI_ALERT") });
     // What Termina would make by itself. The page needs it, to have the whole screen drawn again after a resize.
     var screen = new DiffingTerminal(new AnsiTerminal(useAlternateScreen: false));
     builder.Services.AddSingleton(screen);

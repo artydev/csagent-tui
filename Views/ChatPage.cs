@@ -11,11 +11,12 @@ namespace CsAgentTui;
 /// <param name="Mouse">Whether the mouse is ours: else the terminal sends the wheel as the arrows.</param>
 public sealed record UiOptions(bool Mouse);
 
-public sealed class ChatViewModel(Workspace work, PromptHistory history, UiOptions options, SystemClipboard clipboard, MouseInput mouse, DiffingTerminal screen) : ReactiveViewModel
+public sealed class ChatViewModel(Workspace work, PromptHistory history, UiOptions options, SystemClipboard clipboard, MouseInput mouse, DiffingTerminal screen, Attention attention) : ReactiveViewModel
 {
     public SystemClipboard Clipboard { get; } = clipboard;
     public MouseInput Mouse { get; } = mouse;
     public DiffingTerminal Screen { get; } = screen;
+    public Attention Attention { get; } = attention;
     public Workspace Work { get; } = work;
     public PromptHistory History { get; } = history;
     public UiOptions Options { get; } = options;
@@ -62,6 +63,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
         ViewModel.Input.OfType<IInputEvent, MouseScrollEvent>().Subscribe(wheel =>
         {
             var up = wheel.Delta > 0;
+            ViewModel.Attention.Seen();
             _selection.Clear();
             if (Tab.Picker is not null) Tab.Picker.Move(up ? -1 : 1);
             else if (Tab.Diff is not null) Tab.Diff.ScrollBy(up ? -3 : 3);
@@ -209,6 +211,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
     // Called on the input thread, in order.
     private void OnPointer(Pointer pointer) => Post(() =>
     {
+        ViewModel.Attention.Seen();
         switch (pointer.Kind)
         {
             case PointerKind.Press:
@@ -247,10 +250,10 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
         });
     }
 
-    private void Copy(string text)
+    private void Copy(string text, string done = "Copied")
     {
         var lines = text.Count(c => c == '\n') + 1;
-        Notice(ViewModel.Clipboard.Copy(text) ? lines == 1 ? "Copied" : $"Copied {lines} lines" : "The clipboard is not available");
+        Notice(ViewModel.Clipboard.Copy(text) ? lines == 1 ? done : $"{done}, {lines} lines" : "The clipboard is not available");
     }
 
     private void Notice(string text)
@@ -276,15 +279,50 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
         }
         _quitAsked = false;
         if (tab.Sessions.CanSwitch && tab.Sessions.Current is null) return;   // no session chosen yet
-        if (!tab.Client.Submit(text, tab.Image)) return;
+        if (string.IsNullOrWhiteSpace(text)) return;
+        // After those that wait already, if any.
+        if (tab.Waiting.Count > 0 || !tab.Client.Submit(text, tab.Image)) tab.Waiting.Add((text, tab.Image));
         tab.Image = null;
         History.Add(text);
         tab.Input.Clear();
+        Changed(tab);
         tab.ScrollToEnd();
+    }
+
+    public void Finished(ChatTab tab)
+    {
+        if (tab.Waiting.Count > 0)
+        {
+            var (text, image) = tab.Waiting[0];
+            if (tab.Client.WentWell && tab.Client.Submit(text, image))
+            {
+                tab.Waiting.RemoveAt(0);
+                tab.Unseen = false;
+                Changed(tab);
+                return;
+            }
+            // Busy again already: its turn comes after this one.
+            if (tab.Client.IsBusy) return;
+            TakeBack(tab);
+        }
+        ViewModel.Attention.Call();
+    }
+
+    public void Asking(ChatTab tab) => ViewModel.Attention.Call();
+
+    /// <summary>After a stop or an error, what was waiting may no longer make sense: it goes back to the message box.</summary>
+    private void TakeBack(ChatTab tab)
+    {
+        var draft = tab.TakeDraft();
+        tab.Image ??= tab.Waiting.Select(w => w.Image).FirstOrDefault(i => i is not null);
+        Write(tab.Input, string.Join("\n", tab.Waiting.Select(w => w.Text).Append(draft).Where(t => t.Length > 0)));
+        tab.Waiting.Clear();
+        Changed(tab);
     }
 
     private void OnKey(ConsoleKeyInfo key)
     {
+        ViewModel.Attention.Seen();
         var (tab, client, input) = (Tab, Tab.Client, Tab.Input);
         var ctrl = key.Modifiers.HasFlag(ConsoleModifiers.Control);
 
@@ -314,6 +352,12 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
                 Notice("Screen cleared, the agent still remembers");
             }
             Redraw();
+            return;
+        }
+        if (ctrl && key.Key == ConsoleKey.K)
+        {
+            if (tab.LastAnswer is not { Length: > 0 } answer) Notice("No answer to copy yet");
+            else Copy(answer, "Answer copied");
             return;
         }
         if (ctrl && key.Key == ConsoleKey.T) { NewTab(); return; }
@@ -375,8 +419,8 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
                 input.HandleInput(NewLine);
                 return;
             }
-            // The draft stays until the turn is over. "exit" quits at any time.
-            if ((client.IsBusy || tab.IsOpening) && !input.Text.Trim().Equals("exit", StringComparison.OrdinalIgnoreCase)) return;
+            // "exit" quits at any time.
+            if (tab.IsOpening && !input.Text.Trim().Equals("exit", StringComparison.OrdinalIgnoreCase)) return;
             if (tab.Image is not null && input.Text.Trim().Length == 0) { Notice("Write what you want to know about the image"); return; }
         }
         var before = input.Text;
@@ -440,7 +484,11 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
     private void Recall(TextAreaNode input, bool up)
     {
         var text = up ? History.Previous(input.Text) : History.Next(input.Text);
-        if (text is null) return;
+        if (text is not null) Write(input, text);
+    }
+
+    private static void Write(TextAreaNode input, string text)
+    {
         input.Clear();
         if (text.Contains('\n') && text.Length <= 2000 && !text.Any(c => c != '\n' && char.IsControl(c)))
         {

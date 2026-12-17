@@ -71,6 +71,9 @@ public sealed class ChatClient : IDisposable
         return http;
     }
 
+    /// <summary>Whether the last turn went to its end: not stopped, and without an error.</summary>
+    public bool WentWell { get; private set; } = true;
+
     public bool IsBusy { get { lock (_lock) return _run is not null; } }
     /// <summary>The last tool output, whole.</summary>
     public FileChange? LastOutput { get { lock (_lock) return _lastOutput; } }
@@ -169,6 +172,7 @@ public sealed class ChatClient : IDisposable
             if (image is not null) Add(EntryKind.Detail, $"  + image {image.Size}");
             View?.SetStatus("Working");
             _clock.Restart();
+            WentWell = true;
             using var form = new MultipartFormDataContent { { new StringContent(prompt), "prompt" } };
             if (image is not null)
             {
@@ -181,6 +185,7 @@ public sealed class ChatClient : IDisposable
             using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, run.Token);
             if (!response.IsSuccessStatusCode)
             {
+                WentWell = false;
                 Add(EntryKind.Error, $"CSAgent answered {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync(run.Token)}");
                 return;
             }
@@ -189,9 +194,10 @@ public sealed class ChatClient : IDisposable
             while (await reader.ReadLineAsync(run.Token) is { } line)
                 if (line.StartsWith("data:", StringComparison.Ordinal)) Handle(line[5..]);
         }
-        catch (OperationCanceledException) when (run.IsCancellationRequested) { Add(EntryKind.Warning, "Stopped."); }
+        catch (OperationCanceledException) when (run.IsCancellationRequested) { WentWell = false; Add(EntryKind.Warning, "Stopped."); }
         catch (Exception ex) when (ex is HttpRequestException or IOException)
         {
+            WentWell = false;
             Add(EntryKind.Error, $"Connection to CSAgent lost: {ex.Message}");
         }
         finally
@@ -241,7 +247,7 @@ public sealed class ChatClient : IDisposable
                 Add(EntryKind.Success, $"Done in {(int)_clock.Elapsed.TotalSeconds}s");
                 View?.SetStatus("Saving");   // its summary is written after the answer
                 break;
-            case "error": Add(EntryKind.Error, Text(data)); break;
+            case "error": WentWell = false; Add(EntryKind.Error, Text(data)); break;
             case "warning":
                 // CSAgent's notes on its own housekeeping are not warnings, and "unchanged" says nothing.
                 var note = Text(data);

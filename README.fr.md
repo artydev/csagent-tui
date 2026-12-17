@@ -15,6 +15,8 @@ CSAgent lui-même n'a aucune dépendance ni modification.
 - **[Diff avant autorisation](#modifications-de-fichiers)** : voir ce qu'un outil va changer dans un fichier, puis l'autoriser ou le refuser
 - **[Images](#images)** : envoyer une capture d'écran du presse-papiers au modèle de vision
 - **[Serveurs MCP](#serveurs-mcp)** : les mêmes pour tous les onglets, ou différents pour chaque session
+- **[Messages à l'avance](#messages-à-lavance)** : écrire les suivants pendant que l'agent travaille
+- **[Alertes](#alertes)** : un son quand un agent a fini ou a besoin de vous pendant que vous êtes ailleurs
 - **Historique des messages**, gardé d'un lancement à l'autre, avec recherche
 - **Souris** : défiler, sélectionner et copier, coller, changer d'onglet
 - **Cinq [thèmes](#thèmes)**, Dracula par défaut
@@ -51,7 +53,7 @@ La barre du haut affiche le dossier de travail, et la ligne du bas la session et
 
 | Touche | Action |
 |---|---|
-| `Entrée` | Envoyer |
+| `Entrée` | Envoyer, ou mettre le message en attente pendant que l'agent travaille |
 | `Maj+Entrée` | Nouvelle ligne (`Ctrl+J` si le terminal ne distingue pas `Maj+Entrée`) |
 | `↑` / `↓` | Messages précédents ; tapez d'abord quelques lettres pour chercher |
 | Molette, `Page préc.` / `Page suiv.` | Défiler |
@@ -61,9 +63,21 @@ La barre du haut affiche le dossier de travail, et la ligne du bas la session et
 | `Ctrl+O` | Voir en entier la sortie du dernier outil (`Échap` pour fermer) |
 | `Ctrl+Y` / `Ctrl+N` ou `Échap` | Autoriser / refuser un outil |
 | `Ctrl+P` | Joindre l'image du presse-papiers (le clic droit le fait aussi, quand il n'y a pas de texte) |
+| `Ctrl+K` | Copier en entier la dernière réponse |
 | `Ctrl+L` | Effacer l'écran (l'agent garde la conversation en mémoire) |
 | `Échap` | Arrêter la demande en cours, ou effacer le message et son image |
 | `exit`, ou `Ctrl+C` deux fois | Quitter |
+
+### Messages à l'avance
+
+Pendant que l'agent travaille, `Entrée` met le message en attente : il part tout seul à la fin du tour, et plusieurs
+partent l'un après l'autre. La zone de saisie affiche le prochain. Si vous arrêtez l'agent avec `Échap`, ou s'il finit sur
+une erreur, les messages en attente ne sont pas envoyés : ils reviennent dans la zone de saisie.
+
+### Alertes
+
+Quand un agent a fini ou attend une autorisation et que vous semblez être ailleurs, le terminal émet son signal sonore et,
+sous Windows, son bouton clignote dans la barre des tâches. `CSAGENT_TUI_ALERT=off` désactive cela.
 
 ### Historique
 
@@ -168,6 +182,7 @@ Les couleurs et les noms affichés des outils sont réunis dans `Style/Theme.cs`
 | `CSAGENT_API_KEY` | Clé du serveur indiqué avec `--url` |
 | `CSAGENT_TUI_THEME` | `dracula`, `obsidian-code`, `obsidian`, `vivid` ou `calm` |
 | `CSAGENT_TUI_MOUSE=off` | Laisse la souris au terminal |
+| `CSAGENT_TUI_ALERT=off` | Ni son ni clignotement quand un agent a fini ou attend une réponse |
 | `CSAGENT_TUI_HISTORY=off` | Ne garde pas les messages d'un lancement à l'autre |
 
 ## Compilation
@@ -182,7 +197,7 @@ dotnet publish -c Release -r win-x64 -o publish
 - `Agent/` : lancement de `csagent --api`, échanges avec lui, calcul des modifications de fichiers
 - `Sessions/` : sessions de CSAgent et historique des messages saisis
 - `Views/` : ce qui s'affiche (page, onglets, barre de titre, listes, diffs)
-- `Input/` : souris, sélection, presse-papiers, Maj+Entrée
+- `Input/` : souris, sélection, presse-papiers, Maj+Entrée, alertes
 - `Style/` : thèmes et mise en forme du Markdown
 
 ## Licence

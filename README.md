@@ -15,6 +15,8 @@ CSAgent itself gains no dependency and is not modified.
 - **[Diffs before approval](#file-changes)**: see what a tool will change in a file, then allow or refuse it
 - **[Images](#images)**: send a screenshot from the clipboard to the vision model
 - **[MCP servers](#mcp-servers)**: the same for every tab, or different ones for each session
+- **[Messages in advance](#messages-in-advance)**: write the next ones while the agent works
+- **[Alerts](#alerts)**: a sound when an agent finishes or needs you while you are elsewhere
 - **Message history**, kept from one run to the next, with search
 - **Mouse**: scroll, select and copy, paste, switch tabs
 - **Five [themes](#themes)**, Dracula by default
@@ -51,7 +53,7 @@ The top bar shows the working folder, and the bottom line the session and the mo
 
 | Key | Action |
 |---|---|
-| `Enter` | Send |
+| `Enter` | Send, or line up the message while the agent works |
 | `Shift+Enter` | New line (`Ctrl+J` if the terminal does not tell `Shift+Enter` apart) |
 | `↑` / `↓` | Earlier messages; type a few letters first to search |
 | Wheel, `PgUp` / `PgDn` | Scroll |
@@ -61,9 +63,21 @@ The top bar shows the working folder, and the bottom line the session and the mo
 | `Ctrl+O` | Full output of the last tool (`Esc` to close) |
 | `Ctrl+Y` / `Ctrl+N` or `Esc` | Allow / refuse a tool |
 | `Ctrl+P` | Attach the image in the clipboard (a right-click does it too, when there is no text) |
+| `Ctrl+K` | Copy the whole last answer |
 | `Ctrl+L` | Clear the screen (the agent still remembers the conversation) |
 | `Esc` | Stop the current request, or clear the message and its image |
 | `exit`, or `Ctrl+C` twice | Quit |
+
+### Messages in advance
+
+While the agent works, `Enter` lines the message up: it is sent by itself when the turn is over, and several go one after
+the other. The message box shows the next one. If you stop the agent with `Esc`, or if it ends on an error, the waiting
+messages are not sent: they come back to the message box.
+
+### Alerts
+
+When an agent finishes or waits for an approval and you seem to be elsewhere, the terminal makes its sound, and on
+Windows its taskbar button flashes. `CSAGENT_TUI_ALERT=off` turns this off.
 
 ### History
 
@@ -166,6 +180,7 @@ the other two keep the terminal's. The colours, and the names shown for the tool
 | `CSAGENT_API_KEY` | Key of the server given with `--url` |
 | `CSAGENT_TUI_THEME` | `dracula`, `obsidian-code`, `obsidian`, `vivid` or `calm` |
 | `CSAGENT_TUI_MOUSE=off` | Leaves the mouse to the terminal |
+| `CSAGENT_TUI_ALERT=off` | No sound or flashing when an agent finishes or waits for an answer |
 | `CSAGENT_TUI_HISTORY=off` | Does not keep the messages from one run to the next |
 
 ## Building
@@ -180,7 +195,7 @@ dotnet publish -c Release -r win-x64 -o publish
 - `Agent/`: starts `csagent --api`, talks to it, works out the file changes
 - `Sessions/`: CSAgent's sessions and the history of sent messages
 - `Views/`: what is on screen (page, tabs, title bar, lists, diffs)
-- `Input/`: mouse, selection, clipboard, Shift+Enter
+- `Input/`: mouse, selection, clipboard, Shift+Enter, alerts
 - `Style/`: themes and Markdown formatting
 
 ## License
