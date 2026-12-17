@@ -28,11 +28,11 @@ lui-même, voir [Compilation](#compilation).
 ```powershell
 $env:ALBERT_API_KEY = "votre-cle"
 $env:CSAGENT_EXE = "C:\chemin\vers\CsAgent.exe"   # inutile s'il est à côté de csagent-tui ou dans le PATH
-csagent-tui --mem mon_projet
+csagent-tui --session mon_projet
 ```
 
 `csagent-tui` démarre CSAgent dans le dossier courant (port libre, clé créée pour l'occasion) et l'arrête en
-quittant. Les options de CSAgent sont transmises (`--mem`, `--model`, `--endpoint`, `--mcp-config`, `--yes`...).
+quittant. Les options de CSAgent sont transmises (`--session`, `--model`, `--endpoint`, `--mcp-config`, `--yes`...).
 Pour un serveur déjà lancé : `csagent-tui --url http://localhost:5050`, avec sa clé dans `CSAGENT_API_KEY`.
 
 `--dry-run` est refusé : CSAgent 0.9.23 l'ignore en mode `--api`.
@@ -84,8 +84,16 @@ ce message seulement, et `Échap` la retire ; sa taille reste affichée sur la z
 Une session est un dossier du dossier courant (`agent_memory` par défaut), comme dans CSAgent. `Ctrl+S` en affiche la liste,
 la plus récente d'abord : `↑` `↓` puis `Entrée` pour ouvrir, quelques lettres pour chercher ou pour nommer une nouvelle
 session, `Ctrl+D` pour supprimer (après confirmation ; seuls les fichiers de la session sont effacés). À l'ouverture, les
-derniers messages sont réaffichés. `csagent-tui --mem nom` ouvre directement une session. Avec `--url`, les sessions
+derniers messages sont réaffichés. Avec `--url`, les sessions
 sont celles du serveur et ne se changent pas d'ici.
+
+Pour ouvrir directement une session, ces trois commandes font la même chose :
+
+```powershell
+csagent-tui --session mon_projet
+csagent-tui --mem mon_projet
+csagent-tui mon_projet
+```
 
 Une session contient toute la conversation, en clair. Si le dossier courant est un dépôt Git, ajoutez ses sessions à
 `.gitignore` pour ne pas les publier.
@@ -114,7 +122,7 @@ csagent-tui --mcp-config mcp.json
 serveurs différents :
 
 ```powershell
-csagent-tui --mem web --mcp-for web=web.json --mcp-for donnees=donnees.json
+csagent-tui --session web --mcp-for web=web.json --mcp-for donnees=donnees.json
 ```
 
 Ici, le premier onglet a les serveurs de `web.json` ; `Ctrl+T` puis `donnees` en ouvre un deuxième avec ceux de

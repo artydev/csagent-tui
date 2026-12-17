@@ -28,11 +28,11 @@ You need [CSAgent](https://github.com/artydev/CSAgent) and a key for its model. 
 ```powershell
 $env:ALBERT_API_KEY = "your-key"
 $env:CSAGENT_EXE = "C:\path\to\CsAgent.exe"   # not needed if it is next to csagent-tui or in the PATH
-csagent-tui --mem my_project
+csagent-tui --session my_project
 ```
 
 `csagent-tui` starts CSAgent in the current folder (on a free port, with a key made for the occasion) and stops it
-when you quit. CSAgent's options are passed on (`--mem`, `--model`, `--endpoint`, `--mcp-config`, `--yes`...).
+when you quit. CSAgent's options are passed on (`--session`, `--model`, `--endpoint`, `--mcp-config`, `--yes`...).
 For a server that is already running: `csagent-tui --url http://localhost:5050`, with its key in `CSAGENT_API_KEY`.
 
 `--dry-run` is refused: CSAgent 0.9.23 ignores it in `--api` mode.
@@ -84,8 +84,16 @@ only, and `Esc` removes it; its size is shown on the message box until then. CSA
 A session is a folder inside the current folder (`agent_memory` by default), as in CSAgent. `Ctrl+S` lists them, most
 recent first: `↑` `↓` then `Enter` to open, a few letters to search or to name a new session, `Ctrl+D` to delete
 (after confirmation; only the session's own files are removed). When a session opens, its last messages are shown
-again. `csagent-tui --mem name` opens a session directly. With `--url`, the session belongs to the server and cannot
+again. With `--url`, the session belongs to the server and cannot
 be changed from here.
+
+To open a session directly, these three commands do the same thing:
+
+```powershell
+csagent-tui --session my_project
+csagent-tui --mem my_project
+csagent-tui my_project
+```
 
 A session holds the whole conversation in plain text. If the current folder is a Git repository, add its sessions to
 `.gitignore` so as not to publish them.
@@ -113,7 +121,7 @@ csagent-tui --mcp-config mcp.json
 `--mcp-for session=file` gives a session its own file, so that the agents of two tabs have different servers:
 
 ```powershell
-csagent-tui --mem web --mcp-for web=web.json --mcp-for database=database.json
+csagent-tui --session web --mcp-for web=web.json --mcp-for database=database.json
 ```
 
 Here the first tab has the servers of `web.json`; `Ctrl+T` then `database` opens a second one with those of
