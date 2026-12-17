@@ -15,6 +15,8 @@ if (args.Contains("--help") || args.Contains("-h"))
 
         The csagent options are passed on: --mem, --model, --endpoint, --mcp-config, --yes...
 
+        --mcp-for <session>=<file>   the MCP file of one session, in place of --mcp-config (repeatable)
+
         CSAGENT_EXE       path of csagent, when it is neither next to this program nor in the PATH
         CSAGENT_API_KEY   key of the server given with --url, when it has one
         CSAGENT_TUI_MOUSE=off     leave the mouse to the terminal (it selects the text, and the arrows scroll)
@@ -36,6 +38,11 @@ try
     var at = Array.IndexOf(args, "--url");
     if (at >= 0)
     {
+        if (args.Contains("--mcp-for"))
+        {
+            Console.Error.WriteLine("error: --mcp-for has no effect with --url: give the MCP options to that server");
+            return 2;
+        }
         if (at + 1 >= args.Length || !Uri.TryCreate(args[at + 1], UriKind.Absolute, out var url) || url.Scheme is not ("http" or "https"))
         {
             Console.Error.WriteLine("Usage: csagent-tui --url http://localhost:5050");

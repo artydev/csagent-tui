@@ -14,6 +14,7 @@ CSAgent lui-même n'a aucune dépendance ni modification.
 - **[Sessions](#sessions)** : les lister, chercher, ouvrir, créer et supprimer sans quitter le programme
 - **[Diff avant autorisation](#modifications-de-fichiers)** : voir ce qu'un outil va changer dans un fichier, puis l'autoriser ou le refuser
 - **[Images](#images)** : envoyer une capture d'écran du presse-papiers au modèle de vision
+- **[Serveurs MCP](#serveurs-mcp)** : les mêmes pour tous les onglets, ou différents pour chaque session
 - **Historique des messages**, gardé d'un lancement à l'autre, avec recherche
 - **Souris** : défiler, sélectionner et copier, coller, changer d'onglet
 - **Cinq [thèmes](#thèmes)**, Dracula par défaut
@@ -98,6 +99,34 @@ message en cours, et tous travaillent en même temps. `F1` à `F9` (ou `Ctrl+Pag
 
 Les agents travaillent dans le même dossier. Si un fichier change pendant qu'une autorisation attend, la modification est
 recalculée et redemandée. Évitez quand même de leur confier les mêmes fichiers.
+
+## Serveurs MCP
+
+Les options MCP de CSAgent fonctionnent ici aussi, et valent pour tous les onglets :
+
+```powershell
+csagent-tui --mcp http://localhost:8000/mcp
+csagent-tui --mcp-stdio "npx -y @modelcontextprotocol/server-filesystem ."
+csagent-tui --mcp-config mcp.json
+```
+
+`--mcp-for session=fichier` donne à une session son propre fichier, pour que les agents de deux onglets aient des
+serveurs différents :
+
+```powershell
+csagent-tui --mem web --mcp-for web=web.json --mcp-for donnees=donnees.json
+```
+
+Ici, le premier onglet a les serveurs de `web.json` ; `Ctrl+T` puis `donnees` en ouvre un deuxième avec ceux de
+`donnees.json`. Pour cette session, le fichier remplace celui de `--mcp-config`, tandis que `--mcp` et `--mcp-stdio`
+valent toujours partout. Les fichiers ont le format de `--mcp-config` :
+
+```json
+{ "mcpServers": { "fichiers": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "."] } } }
+```
+
+Chaque appel MCP demande une autorisation, sauf avec `--yes`. Chaque onglet démarre sa propre copie des serveurs stdio.
+Avec `--url`, donnez ces options au serveur.
 
 ## Modifications de fichiers
 

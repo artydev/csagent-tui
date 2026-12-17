@@ -172,6 +172,7 @@ public sealed class ChatTab : IChatView
     {
         _transcript.Clear();
         _transcript.AppendLine("");
+        var mcp = Sessions.McpFile is { } file ? $"MCP servers: {Markdown.Clean(Path.GetFileName(file))}" : null;
         var past = Sessions.Current is { } name ? CsAgentTui.Sessions.Of(name) : [];
         if (past.Count > 0)
         {
@@ -180,10 +181,11 @@ public sealed class ChatTab : IChatView
             if (past.Count > shown.Count) _transcript.AppendLine($"{past.Count - shown.Count} earlier messages", Theme.Muted);
             foreach (var message in shown) Show(message.FromUser ? EntryKind.User : EntryKind.Assistant, message.Text);
             _transcript.AppendLine("");
-            _transcript.AppendLine("Session resumed", Theme.Muted);
+            _transcript.AppendLine("Session resumed" + (mcp is null ? "" : $" · {mcp}"), Theme.Muted);
             _transcript.ScrollToBottom();
             return;
         }
+        if (mcp is not null) { _transcript.AppendLine(mcp, Theme.Muted); _transcript.AppendLine(""); }
         var history = _host.Options.Mouse ? "↑ ↓" : "Ctrl+↑ ↓";
         foreach (var (key, use) in ((string, string)[])[
             ("Enter", "send"), ("Shift+Enter", "new line"), (history, "history (type first to search)"),

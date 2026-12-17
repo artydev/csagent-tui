@@ -14,6 +14,7 @@ CSAgent itself gains no dependency and is not modified.
 - **[Sessions](#sessions)**: list, search, open, create and delete them without leaving the program
 - **[Diffs before approval](#file-changes)**: see what a tool will change in a file, then allow or refuse it
 - **[Images](#images)**: send a screenshot from the clipboard to the vision model
+- **[MCP servers](#mcp-servers)**: the same for every tab, or different ones for each session
 - **Message history**, kept from one run to the next, with search
 - **Mouse**: scroll, select and copy, paste, switch tabs
 - **Five [themes](#themes)**, Dracula by default
@@ -98,6 +99,33 @@ unsent message, and they all work at the same time. `F1` to `F9` (or `Ctrl+PgUp`
 
 The agents work in the same folder. If a file changes while an approval is waiting, the change is worked out and asked
 again. Still, avoid giving them the same files.
+
+## MCP servers
+
+CSAgent's MCP options work here too, and apply to every tab:
+
+```powershell
+csagent-tui --mcp http://localhost:8000/mcp
+csagent-tui --mcp-stdio "npx -y @modelcontextprotocol/server-filesystem ."
+csagent-tui --mcp-config mcp.json
+```
+
+`--mcp-for session=file` gives a session its own file, so that the agents of two tabs have different servers:
+
+```powershell
+csagent-tui --mem web --mcp-for web=web.json --mcp-for database=database.json
+```
+
+Here the first tab has the servers of `web.json`; `Ctrl+T` then `database` opens a second one with those of
+`database.json`. For that session, the file takes the place of `--mcp-config`, while `--mcp` and `--mcp-stdio` still apply
+everywhere. The files have the format of `--mcp-config`:
+
+```json
+{ "mcpServers": { "files": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "."] } } }
+```
+
+Each MCP call asks for an approval, except with `--yes`. Each tab starts its own copy of the stdio servers. With `--url`,
+give these options to the server instead.
 
 ## File changes
 

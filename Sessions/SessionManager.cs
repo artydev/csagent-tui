@@ -7,6 +7,7 @@ namespace CsAgentTui;
 public sealed class SessionManager : IDisposable
 {
     private readonly string[] _args;   // the csagent options, without the session
+    private readonly Dictionary<string, string> _mcp;   // --mcp-for: the MCP file of some sessions
     private AgentServer? _server;
     private Task _pending = Task.CompletedTask;
 
@@ -16,36 +17,78 @@ public sealed class SessionManager : IDisposable
     /// <summary>False with --url: the sessions are those of a server we did not start.</summary>
     public bool CanSwitch { get; private init; } = true;
 
-    private SessionManager(string[] args, string? current, AgentServer? server, ChatClient client) =>
-        (_args, Current, _server, Client) = (args, current, server, client);
+    /// <summary>The MCP file given to the open session with --mcp-for, or null.</summary>
+    public string? McpFile => Current is { } name ? _mcp.GetValueOrDefault(name) : null;
+
+    private SessionManager(string[] args, Dictionary<string, string> mcp, string? current, AgentServer? server, ChatClient client) =>
+        (_args, _mcp, Current, _server, Client) = (args, mcp, current, server, client);
 
     public static async Task<SessionManager> StartAsync(string[] args)
     {
+        var mcp = McpFiles(ref args);
         var (name, rest) = Split(args);
-        var server = await AgentServer.StartAsync([.. rest, "--mem", name]);
-        return new(rest, name, server, new ChatClient(server.Url, server.Key, sameFolder: true));
+        var server = await AgentServer.StartAsync(Options(rest, mcp, name));
+        return new(rest, mcp, name, server, new ChatClient(server.Url, server.Key, sameFolder: true));
     }
 
     public static async Task<SessionManager> ConnectAsync(Uri url, string? key)
     {
         var client = new ChatClient(url, key);
         await client.CheckAsync();
-        return new([], null, null, client) { CanSwitch = false };
+        return new([], [], null, null, client) { CanSwitch = false };
     }
 
     /// <summary>Another one with the same options, and no session open yet.</summary>
-    public SessionManager Another() => new(_args, null, null, new ChatClient(new Uri("http://localhost"), null, sameFolder: true));
+    public SessionManager Another() => new(_args, _mcp, null, null, new ChatClient(new Uri("http://localhost"), null, sameFolder: true));
 
     /// <summary>Opens a session, new or not. When it fails, the one before stays open.</summary>
     public Task OpenAsync(string name) => _pending = SwitchAsync(name);
 
     private async Task SwitchAsync(string name)
     {
-        var server = await AgentServer.StartAsync([.. _args, "--mem", name]);
+        var server = await AgentServer.StartAsync(Options(_args, _mcp, name));
         Client.Connect(server.Url, server.Key);
         _server?.Dispose();
         _server = server;
         Current = name;
+    }
+
+    /// <summary>The options for one session. Its own MCP file takes the place of the general one: csagent reads a single file.</summary>
+    private static string[] Options(string[] args, Dictionary<string, string> mcp, string name)
+    {
+        if (!mcp.TryGetValue(name, out var file)) return [.. args, "--mem", name];
+        var kept = new List<string>();
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--mcp-config") { i++; continue; }
+            kept.Add(args[i]);
+            if (TakesValue(args[i]) && i + 1 < args.Length) kept.Add(args[++i]);
+        }
+        return [.. kept, "--mcp-config", file, "--mem", name];
+    }
+
+    /// <summary>Takes <c>--mcp-for session=file</c>, which is ours, out of the options.</summary>
+    private static Dictionary<string, string> McpFiles(ref string[] args)
+    {
+        var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var rest = new List<string>();
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] != "--mcp-for")
+            {
+                rest.Add(args[i]);
+                if (TakesValue(args[i]) && i + 1 < args.Length) rest.Add(args[++i]);
+                continue;
+            }
+            var value = i + 1 < args.Length ? args[++i] : "";
+            var equal = value.IndexOf('=');
+            var (name, file) = equal < 0 ? ("", "") : (value[..equal].Trim(), value[(equal + 1)..].Trim());
+            if (name.Length == 0 || file.Length == 0) throw new StartException("--mcp-for wants a session and its file: --mcp-for web=web.json");
+            if (!File.Exists(file)) throw new StartException($"--mcp-for {name}: no file '{file}'");
+            if (!files.TryAdd(name, Path.GetFullPath(file))) throw new StartException($"--mcp-for is given twice for the session '{name}'");
+        }
+        args = [.. rest];
+        return files;
     }
 
     /// <summary>The session named in the options, as csagent reads them (--mem, --session, or a bare name), and the other options.</summary>
