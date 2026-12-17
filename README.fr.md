@@ -8,6 +8,22 @@ CSAgent lui-même n'a aucune dépendance ni modification.
 
 ![csagent-tui : un agent vient de modifier un fichier](docs/screenshot.png)
 
+## Fonctionnalités
+
+- **Plusieurs agents en même temps**, chacun dans son [onglet](#onglets) avec sa session
+- **[Sessions](#sessions)** : les lister, chercher, ouvrir, créer et supprimer sans quitter le programme
+- **[Diff avant autorisation](#modifications-de-fichiers)** : voir ce qu'un outil va changer dans un fichier, puis l'autoriser ou le refuser
+- **[Images](#images)** : envoyer une capture d'écran du presse-papiers au modèle de vision
+- **Historique des messages**, gardé d'un lancement à l'autre, avec recherche
+- **Souris** : défiler, sélectionner et copier, coller, changer d'onglet
+- **Cinq [thèmes](#thèmes)**, Dracula par défaut
+- **Un seul exécutable natif** : pas de .NET à installer pour l'utiliser
+
+## Démarrage
+
+Il vous faut [CSAgent](https://github.com/artydev/CSAgent) et une clé pour son modèle. Pour obtenir `csagent-tui`
+lui-même, voir [Compilation](#compilation).
+
 ```powershell
 $env:ALBERT_API_KEY = "votre-cle"
 $env:CSAGENT_EXE = "C:\chemin\vers\CsAgent.exe"   # inutile s'il est à côté de csagent-tui ou dans le PATH
@@ -19,6 +35,10 @@ quittant. Les options de CSAgent sont transmises (`--mem`, `--model`, `--endpoin
 Pour un serveur déjà lancé : `csagent-tui --url http://localhost:5050`, avec sa clé dans `CSAGENT_API_KEY`.
 
 `--dry-run` est refusé : CSAgent 0.9.23 l'ignore en mode `--api`.
+
+La barre du haut affiche le dossier de travail, et la ligne du bas la session et le modèle qui répond.
+
+## Touches
 
 | Touche | Action |
 |---|---|
@@ -33,22 +53,28 @@ Pour un serveur déjà lancé : `csagent-tui --url http://localhost:5050`, avec 
 | `Ctrl+Y` / `Ctrl+N` ou `Échap` | Autoriser / refuser un outil |
 | `Ctrl+P` | Joindre l'image du presse-papiers (le clic droit le fait aussi, quand il n'y a pas de texte) |
 | `Ctrl+L` | Effacer l'écran (l'agent garde la conversation en mémoire) |
-| `Échap` | Arrêter la demande en cours, ou effacer le message |
+| `Échap` | Arrêter la demande en cours, ou effacer le message et son image |
 | `exit`, ou `Ctrl+C` deux fois | Quitter |
+
+### Historique
 
 Les 500 derniers messages sont gardés d'un lancement à l'autre, en clair, dans `%APPDATA%\csagent-tui\history.jsonl`
 (`~/.config/csagent-tui` sous Linux). Un message qui commence par une espace n'est pas gardé ;
 `CSAGENT_TUI_HISTORY=off` désactive le fichier.
 
-Avec la souris : faites glisser pour sélectionner, le texte est copié au relâchement (sans les cadres ni la barre de
-défilement) ; un double-clic prend un mot, un clic droit colle, et un clic sur un onglet l'affiche. La sélection porte sur ce qui est
+### Souris
+
+Faites glisser pour sélectionner, le texte est copié au relâchement (sans les cadres ni la barre de
+défilement) ; un double-clic prend un mot, un clic droit colle le texte ou l'image du presse-papiers, et un clic sur un onglet l'affiche. La sélection porte sur ce qui est
 visible à l'écran. Si un terminal ne s'y prête pas, `CSAGENT_TUI_MOUSE=off` lui rend la souris : il sélectionne lui-même, les
 flèches font défiler et l'historique passe sur `Ctrl+↑` / `Ctrl+↓`.
 
 ## Images
 
+![Une image jointe à un message](docs/image.png)
+
 Copiez une image (`Win+Maj+S`, un navigateur...), appuyez sur `Ctrl+P`, puis écrivez votre question. L'image accompagne
-ce message seulement, et `Échap` la retire. CSAgent utilise alors son modèle de vision pour ce message
+ce message seulement, et `Échap` la retire ; sa taille reste affichée sur la zone de saisie jusque-là. CSAgent utilise alors son modèle de vision pour ce message
 (`gemma-4-31b-it`, ou celui de `--vision-model`), puis revient au modèle habituel. 10 Mo au plus. Sous Linux, il faut
 `xclip` ou `wl-clipboard`.
 
@@ -59,6 +85,9 @@ la plus récente d'abord : `↑` `↓` puis `Entrée` pour ouvrir, quelques lett
 session, `Ctrl+D` pour supprimer (après confirmation ; seuls les fichiers de la session sont effacés). À l'ouverture, les
 derniers messages sont réaffichés. `csagent-tui --mem nom` ouvre directement une session. Avec `--url`, les sessions
 sont celles du serveur et ne se changent pas d'ici.
+
+Une session contient toute la conversation, en clair. Si le dossier courant est un dépôt Git, ajoutez ses sessions à
+`.gitignore` pour ne pas les publier.
 
 ## Onglets
 
@@ -79,11 +108,30 @@ comme le fera CSAgent. Les flèches, `Page préc.` / `Page suiv.`, `Début` et `
 invisibles sont écrits en clair, et un chemin hors du dossier de travail est signalé. Avec `--url`, l'appel brut
 est affiché à la place : les fichiers du serveur ne sont pas forcément ceux de ce dossier.
 
-Les couleurs et les noms affichés des outils sont réunis dans `Style/Theme.cs`. `CSAGENT_TUI_THEME` choisit le thème :
+## Thèmes
+
+`CSAGENT_TUI_THEME` choisit le thème :
 `dracula` (par défaut), `obsidian-code` (comme le thème de Notepad++ et Visual Studio), `obsidian` (comme
 l'application de notes), `vivid` ou `calm`. Les trois premiers ont leur propre fond ; les deux autres gardent celui du terminal.
+Les couleurs et les noms affichés des outils sont réunis dans `Style/Theme.cs`.
 
-## Organisation du code
+## Variables d'environnement
+
+| Variable | Effet |
+|---|---|
+| `CSAGENT_EXE` | Chemin de CSAgent, s'il n'est ni à côté de `csagent-tui` ni dans le PATH |
+| `CSAGENT_API_KEY` | Clé du serveur indiqué avec `--url` |
+| `CSAGENT_TUI_THEME` | `dracula`, `obsidian-code`, `obsidian`, `vivid` ou `calm` |
+| `CSAGENT_TUI_MOUSE=off` | Laisse la souris au terminal |
+| `CSAGENT_TUI_HISTORY=off` | Ne garde pas les messages d'un lancement à l'autre |
+
+## Compilation
+
+Avec le SDK .NET 10 et, pour l'exécutable natif, les outils de compilation C++ de Visual Studio :
+
+```powershell
+dotnet publish -c Release -r win-x64 -o publish
+```
 
 - `Program.cs` : options de la ligne de commande et démarrage
 - `Agent/` : lancement de `csagent --api`, échanges avec lui, calcul des modifications de fichiers
@@ -91,8 +139,6 @@ l'application de notes), `vivid` ou `calm`. Les trois premiers ont leur propre f
 - `Views/` : ce qui s'affiche (page, onglets, barre de titre, listes, diffs)
 - `Input/` : souris, sélection, presse-papiers, Maj+Entrée
 - `Style/` : thèmes et mise en forme du Markdown
-
-Compilation : `dotnet publish -c Release -r win-x64 -o publish`
 
 ## Licence
 

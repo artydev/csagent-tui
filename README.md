@@ -8,6 +8,22 @@ CSAgent itself gains no dependency and is not modified.
 
 ![csagent-tui: an agent has just edited a file](docs/screenshot.png)
 
+## Features
+
+- **Several agents at once**, each in its own [tab](#tabs) with its own session
+- **[Sessions](#sessions)**: list, search, open, create and delete them without leaving the program
+- **[Diffs before approval](#file-changes)**: see what a tool will change in a file, then allow or refuse it
+- **[Images](#images)**: send a screenshot from the clipboard to the vision model
+- **Message history**, kept from one run to the next, with search
+- **Mouse**: scroll, select and copy, paste, switch tabs
+- **Five [themes](#themes)**, Dracula by default
+- **One native executable**: no .NET to install to run it
+
+## Getting started
+
+You need [CSAgent](https://github.com/artydev/CSAgent) and a key for its model. To get `csagent-tui` itself, see
+[Building](#building).
+
 ```powershell
 $env:ALBERT_API_KEY = "your-key"
 $env:CSAGENT_EXE = "C:\path\to\CsAgent.exe"   # not needed if it is next to csagent-tui or in the PATH
@@ -19,6 +35,10 @@ when you quit. CSAgent's options are passed on (`--mem`, `--model`, `--endpoint`
 For a server that is already running: `csagent-tui --url http://localhost:5050`, with its key in `CSAGENT_API_KEY`.
 
 `--dry-run` is refused: CSAgent 0.9.23 ignores it in `--api` mode.
+
+The top bar shows the working folder, and the bottom line the session and the model that answers.
+
+## Keys
 
 | Key | Action |
 |---|---|
@@ -33,22 +53,28 @@ For a server that is already running: `csagent-tui --url http://localhost:5050`,
 | `Ctrl+Y` / `Ctrl+N` or `Esc` | Allow / refuse a tool |
 | `Ctrl+P` | Attach the image in the clipboard (a right-click does it too, when there is no text) |
 | `Ctrl+L` | Clear the screen (the agent still remembers the conversation) |
-| `Esc` | Stop the current request, or clear the message |
+| `Esc` | Stop the current request, or clear the message and its image |
 | `exit`, or `Ctrl+C` twice | Quit |
+
+### History
 
 The last 500 messages are kept from one run to the next, in plain text, in `%APPDATA%\csagent-tui\history.jsonl`
 (`~/.config/csagent-tui` on Linux). A message that starts with a space is not kept;
 `CSAGENT_TUI_HISTORY=off` turns the file off.
 
-With the mouse: drag to select, and the text is copied when you release (without the frames or the scroll bar).
-A double-click takes a word, a right-click pastes, and a click on a tab shows it. The selection covers what is
+### Mouse
+
+Drag to select, and the text is copied when you release (without the frames or the scroll bar).
+A double-click takes a word, a right-click pastes the text or the image of the clipboard, and a click on a tab shows it. The selection covers what is
 visible on the screen. If a terminal does not cope well with this, `CSAGENT_TUI_MOUSE=off` gives the mouse back to it:
 the terminal selects by itself, the arrows scroll, and the history moves to `Ctrl+↑` / `Ctrl+↓`.
 
 ## Images
 
+![An image attached to a message](docs/image.png)
+
 Copy a picture (`Win+Shift+S`, a browser...), press `Ctrl+P`, then write your question. The image goes with that message
-only, and `Esc` removes it. CSAgent then uses its vision model for that message (`gemma-4-31b-it`, or the one given with
+only, and `Esc` removes it; its size is shown on the message box until then. CSAgent then uses its vision model for that message (`gemma-4-31b-it`, or the one given with
 `--vision-model`) and goes back to the usual one afterwards. 10 MB at most. On Linux, this needs `xclip` or
 `wl-clipboard`.
 
@@ -59,6 +85,9 @@ recent first: `↑` `↓` then `Enter` to open, a few letters to search or to na
 (after confirmation; only the session's own files are removed). When a session opens, its last messages are shown
 again. `csagent-tui --mem name` opens a session directly. With `--url`, the session belongs to the server and cannot
 be changed from here.
+
+A session holds the whole conversation in plain text. If the current folder is a Git repository, add its sessions to
+`.gitignore` so as not to publish them.
 
 ## Tabs
 
@@ -84,6 +113,16 @@ files are not necessarily the ones in this folder.
 `CSAGENT_TUI_THEME` picks the theme: `dracula` (default), `obsidian-code` (like the Notepad++ and Visual Studio
 theme), `obsidian` (like the note-taking application), `vivid` or `calm`. The first three have their own background;
 the other two keep the terminal's. The colours, and the names shown for the tools, are all in `Style/Theme.cs`.
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `CSAGENT_EXE` | Path of CSAgent, when it is neither next to `csagent-tui` nor in the PATH |
+| `CSAGENT_API_KEY` | Key of the server given with `--url` |
+| `CSAGENT_TUI_THEME` | `dracula`, `obsidian-code`, `obsidian`, `vivid` or `calm` |
+| `CSAGENT_TUI_MOUSE=off` | Leaves the mouse to the terminal |
+| `CSAGENT_TUI_HISTORY=off` | Does not keep the messages from one run to the next |
 
 ## Building
 
