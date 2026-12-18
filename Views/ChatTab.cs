@@ -96,7 +96,7 @@ public sealed class ChatTab : IChatView
 
     public string Name => Sessions.Current ?? (Sessions.CanSwitch ? "new" : Client.Url.Authority);
 
-    public TabState State => Question is not null ? TabState.Asking : _status.Length > 0 ? TabState.Working : Unseen ? TabState.Finished : TabState.Idle;
+    public TabState State => Question is not null ? TabState.Asking : _status.Length > 0 || Client.IsBusy ? TabState.Working : Unseen ? TabState.Finished : TabState.Idle;
 
     public char SpinnerNow => Spinner[(int)(_busy.ElapsedMilliseconds / 100 % Spinner.Length)];
 
@@ -250,8 +250,8 @@ public sealed class ChatTab : IChatView
             _ticker = new Timer(_ => _host.Post(() => { if (_status.Length > 0) Redraw(); }), null, 100, 100);
         }
         _status = text;
+        if (finished) _host.Finished(this);   // first: it may start the next turn
         Redraw();
-        if (finished) _host.Finished(this);
     });
 
     void IChatView.SetQuestion(string? question, FileChange? change) => _host.Post(() =>

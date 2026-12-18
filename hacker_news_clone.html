@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacker News Clone — Top 30</title>
+<style>
+  body {
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 10pt;
+    background: #f6f6ef;
+    margin: 0;
+    padding: 8px;
+  }
+  .container {
+    max-width: 85%;
+    margin: 0 auto;
+    background: #f6f6ef;
+  }
+  header {
+    background: #ff6600;
+    padding: 2px 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo {
+    background: #fff;
+    border: 1px solid #fff;
+    width: 18px;
+    height: 18px;
+    text-align: center;
+    line-height: 18px;
+    font-weight: bold;
+    font-size: 10pt;
+    color: #ff6600;
+  }
+  header .title {
+    font-weight: bold;
+    font-size: 10pt;
+    color: #000;
+  }
+  header nav {
+    font-size: 10pt;
+    color: #000;
+  }
+  header nav a {
+    color: #000;
+    text-decoration: none;
+    margin: 0 4px;
+  }
+  header nav a:hover { text-decoration: underline; }
+  main { padding: 10px 4px; }
+  ol { margin: 0; padding-left: 28px; }
+  li { margin-bottom: 8px; }
+  .story-title a {
+    color: #000;
+    text-decoration: none;
+  }
+  .story-title a:hover { text-decoration: underline; }
+  .story-title .domain {
+    color: #828282;
+    font-size: 8pt;
+  }
+  .story-meta {
+    color: #828282;
+    font-size: 8pt;
+    margin-top: 2px;
+  }
+  .story-meta a {
+    color: #828282;
+    text-decoration: none;
+  }
+  .story-meta a:hover { text-decoration: underline; }
+  footer {
+    border-top: 2px solid #ff6600;
+    text-align: center;
+    padding: 12px 0;
+    color: #828282;
+    font-size: 8pt;
+  }
+  footer a { color: #828282; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="logo">Y</span>
+    <span class="title">Hacker News</span>
+    <nav>
+      <a href="#">new</a> |
+      <a href="#">past</a> |
+      <a href="#">comments</a> |
+      <a href="#">ask</a> |
+      <a href="#">show</a> |
+      <a href="#">jobs</a> |
+      <a href="#">submit</a>
+    </nav>
+  </header>
+
+  <main>
+    <ol>
+      <li>
+        <div class="story-title">
+          <a href="https://news.ycombinator.com/item?id=50927980">Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving</a>
+          <span class="domain">(self)</span>
+        </div>
+        <div class="story-meta">
+          1846 points by <a href="#">slopinthebag</a> | <a href="https://news.ycombinator.com/item?id=50927980">714 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://annas-archive.gl/">The end of Anna's Archive</a>
+          <span class="domain">(annas-archive.gl)</span>
+        </div>
+        <div class="story-meta">
+          3425 points by <a href="#">jarboot</a> | <a href="https://news.ycombinator.com/item?id=50924202">834 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://news.ycombinator.com/item?id=50933107">Opus5.5 safeguards trigger when asking about Huawei GPU and local models</a>
+          <span class="domain">(self)</span>
+        </div>
+        <div class="story-meta">
+          241 points by <a href="#">busssard</a> | <a href="https://news.ycombinator.com/item?id=50933107">101 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.ownyourphone.org/">Own Your Phone</a>
+          <span class="domain">(ownyourphone.org)</span>
+        </div>
+        <div class="story-meta">
+          1385 points by <a href="#">todsacerdoti</a> | <a href="https://news.ycombinator.com/item?id=50925154">377 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://community.wolfram.com/t/2027-is-prime-year/28811">2027 is prime year</a>
+          <span class="domain">(community.wolfram.com)</span>
+        </div>
+        <div class="story-meta">
+          164 points by <a href="#">antononcube</a> | <a href="https://news.ycombinator.com/item?id=50877720">37 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://windscribe.com/blog/windscribe-is-leaving-canada/">Windscribe Is Leaving Canada</a>
+          <span class="domain">(windscribe.com)</span>
+        </div>
+        <div class="story-meta">
+          541 points by <a href="#">sdko</a> | <a href="https://news.ycombinator.com/item?id=50926931">115 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://seclists.org/oss-sec/2026/q4/1214">Linux privilege escalation on every kernel from v4.20</a>
+          <span class="domain">(seclists.org)</span>
+        </div>
+        <div class="story-meta">
+          493 points by <a href="#">MarcScott</a> | <a href="https://news.ycombinator.com/item?id=50928210">192 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://fontsinuse.com/uses/28760/neon-genesis-evangelion">Typography of Neon Genesis Evangelion (2019)</a>
+          <span class="domain">(fontsinuse.com)</span>
+        </div>
+        <div class="story-meta">
+          117 points by <a href="#">Ariarule</a> | <a href="https://news.ycombinator.com/item?id=50866380">18 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.freebsd.org/releases/15.2R/relnotes/">FreeBSD 15.2</a>
+          <span class="domain">(freebsd.org)</span>
+        </div>
+        <div class="story-meta">
+          148 points by <a href="#">kev009</a> | <a href="https://news.ycombinator.com/item?id=50900902">42 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://news.ycombinator.com/item?id=50934336">Do you notice any change in the quality of software around you?</a>
+          <span class="domain">(self)</span>
+        </div>
+        <div class="story-meta">
+          16 points by <a href="#">vld_chk</a> | <a href="https://news.ycombinator.com/item?id=50934336">22 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.pgbouncer.org/changelog.html#pgbouncer-126x">PgBouncer 1.26.2 fixes 10 CVEs, including login with the password 'MD5'</a>
+          <span class="domain">(pgbouncer.org)</span>
+        </div>
+        <div class="story-meta">
+          225 points by <a href="#">wondersky</a> | <a href="https://news.ycombinator.com/item?id=50928992">59 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/">Tapping Don't Allow did not stop an app from accessing camera in iOS</a>
+          <span class="domain">(dbg.re)</span>
+        </div>
+        <div class="story-meta">
+          501 points by <a href="#">MrFinch</a> | <a href="https://news.ycombinator.com/item?id=50924548">136 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.php.net/archive/2026.php">Upcoming Critical PHP Security Release</a>
+          <span class="domain">(php.net)</span>
+        </div>
+        <div class="story-meta">
+          316 points by <a href="#">xd</a> | <a href="https://news.ycombinator.com/item?id=50925121">192 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://plus.maths.org/topology-music-m-bius-strip">Bach and the Musical Möbius Strip</a>
+          <span class="domain">(plus.maths.org)</span>
+        </div>
+        <div class="story-meta">
+          37 points by <a href="#">vismit2000</a> | <a href="https://news.ycombinator.com/item?id=50901811">9 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://wisdomtable.ai/">Show HN: I'm 80 and built a wisdom playground with AI</a>
+          <span class="domain">(wisdomtable.ai)</span>
+        </div>
+        <div class="story-meta">
+          346 points by <a href="#">pmandelstein</a> | <a href="https://news.ycombinator.com/item?id=50927560">91 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://redis.io/blog/security-incident-redis-development-systems-122026/">Redis confirms breach: 8.4 MB of backups from 26 customer databases taken</a>
+          <span class="domain">(redis.io)</span>
+        </div>
+        <div class="story-meta">
+          385 points by <a href="#">wondersky</a> | <a href="https://news.ycombinator.com/item?id=50923985">96 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.fast.ai/posts/2026-12-09-problem-finding/">AI undermines decades of research on effective problem solving</a>
+          <span class="domain">(fast.ai)</span>
+        </div>
+        <div class="story-meta">
+          536 points by <a href="#">eigenBasis</a> | <a href="https://news.ycombinator.com/item?id=50921804">224 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/">Micron and Apple expand partnership with American-made memory</a>
+          <span class="domain">(apple.com)</span>
+        </div>
+        <div class="story-meta">
+          491 points by <a href="#">frizlab</a> | <a href="https://news.ycombinator.com/item?id=50920167">239 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/">Gemini Live 1 and Gemini Live Duplex 1</a>
+          <span class="domain">(blog.google)</span>
+        </div>
+        <div class="story-meta">
+          330 points by <a href="#">acossta</a> | <a href="https://news.ycombinator.com/item?id=50925298">121 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://news.ycombinator.com/item?id=50933620">Ask HN: Anyone nervous we'll see an explosion in cyber attacks over Christmas?</a>
+          <span class="domain">(self)</span>
+        </div>
+        <div class="story-meta">
+          94 points by <a href="#">bibabaloo</a> | <a href="https://news.ycombinator.com/item?id=50933620">118 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://github.com/saadkamal/opensky">Opensky – Open-source alternative to OpenAI Skydive</a>
+          <span class="domain">(github.com)</span>
+        </div>
+        <div class="story-meta">
+          541 points by <a href="#">alfanick</a> | <a href="https://news.ycombinator.com/item?id=50920909">142 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://upcoder.com/23/the-oldest-digital-signature/">The Oldest Digital Signature (Hash-based signatures, part 1)</a>
+          <span class="domain">(upcoder.com)</span>
+        </div>
+        <div class="story-meta">
+          4 points by <a href="#">crispweed</a> | <a href="https://news.ycombinator.com/item?id=50904975">1 comment</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://theconversation.com/a-woman-buried-in-france-23-000-years-ago-carried-siberian-dna-revealing-long-distance-contacts-during-the-ice-age-298635">A woman buried in France 23k years ago carried Siberian DNA</a>
+          <span class="domain">(theconversation.com)</span>
+        </div>
+        <div class="story-meta">
+          99 points by <a href="#">zeristor</a> | <a href="https://news.ycombinator.com/item?id=50929378">36 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.w3.org/International/type-samples/">A place to find type samples from non-Latin scripts</a>
+          <span class="domain">(w3.org)</span>
+        </div>
+        <div class="story-meta">
+          7 points by <a href="#">xfq</a> | <a href="https://news.ycombinator.com/item?id=50903708">0 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://dev.meta.ai/models/muse-ember">Muse Ember 1.1</a>
+          <span class="domain">(dev.meta.ai)</span>
+        </div>
+        <div class="story-meta">
+          202 points by <a href="#">nthypes</a> | <a href="https://news.ycombinator.com/item?id=50925648">83 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.allstate.com/serviceupdate">Allstate has been attacked almost continuously by AI tools</a>
+          <span class="domain">(allstate.com)</span>
+        </div>
+        <div class="story-meta">
+          514 points by <a href="#">deroe</a> | <a href="https://news.ycombinator.com/item?id=50921788">385 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.ft.com/content/534dc788-c4c5-4c9e-955c-afc022a756f9">An Olive Harvest in England</a>
+          <span class="domain">(ft.com)</span>
+        </div>
+        <div class="story-meta">
+          15 points by <a href="#">helsinkiandrew</a> | <a href="https://news.ycombinator.com/item?id=50873453">8 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://sebastian.io/blog/tracking-ios-storage-system-data">What's using all my System Data on iOS?</a>
+          <span class="domain">(sebastian.io)</span>
+        </div>
+        <div class="story-meta">
+          247 points by <a href="#">skimberk1</a> | <a href="https://news.ycombinator.com/item?id=50921498">75 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://www.youtube.com/watch?v=LrsSWNXLFyc">One of the largest crab aggregations ever recorded [video]</a>
+          <span class="domain">(youtube.com)</span>
+        </div>
+        <div class="story-meta">
+          114 points by <a href="#">neom</a> | <a href="https://news.ycombinator.com/item?id=50867238">39 comments</a>
+        </div>
+      </li>
+      <li>
+        <div class="story-title">
+          <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/">Gemini Titanium</a>
+          <span class="domain">(blog.google)</span>
+        </div>
+        <div class="story-meta">
+          716 points by <a href="#">acossta</a> | <a href="https://news.ycombinator.com/item?id=50921547">328 comments</a>
+        </div>
+      </li>
+    </ol>
+  </main>
+
+  <footer>
+    <a href="#">Guidelines</a> | <a href="#">FAQ</a> | <a href="#">Lists</a> |
+    <a href="#">API</a> | <a href="#">Security</a> | <a href="#">Legal</a> |
+    <a href="#">Apply to YC</a> | <a href="#">Contact</a><br>
+    <em>Clone of Hacker News — data from the official HN API (top 30 stories, 2026-12-17)</em>
+  </footer>
+</div>
+</body>
+</html>

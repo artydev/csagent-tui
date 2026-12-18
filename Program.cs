@@ -65,6 +65,8 @@ try
     builder.Services.AddSingleton(new PromptHistory(IsOff("CSAGENT_TUI_HISTORY") ? null : PromptHistory.DefaultPath));
     builder.Services.AddSingleton(new UiOptions(mouse));
     builder.Services.AddSingleton<SystemClipboard>();
+    var title = new WindowTitle();
+    builder.Services.AddSingleton(title);
     builder.Services.AddSingleton(new Attention { IsOn = !IsOff("CSAGENT_TUI_ALERT") });
     // What Termina would make by itself. The page needs it, to have the whole screen drawn again after a resize.
     var screen = new DiffingTerminal(new AnsiTerminal(useAlternateScreen: false));
@@ -94,6 +96,7 @@ try
     finally
     {
         if (mouse) Console.Out.Write(ChatPage.DragsOff);
+        title.Restore();
     }
 
     await work.StopAsync();

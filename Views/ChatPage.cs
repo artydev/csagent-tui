@@ -11,12 +11,13 @@ namespace CsAgentTui;
 /// <param name="Mouse">Whether the mouse is ours: else the terminal sends the wheel as the arrows.</param>
 public sealed record UiOptions(bool Mouse);
 
-public sealed class ChatViewModel(Workspace work, PromptHistory history, UiOptions options, SystemClipboard clipboard, MouseInput mouse, DiffingTerminal screen, Attention attention) : ReactiveViewModel
+public sealed class ChatViewModel(Workspace work, PromptHistory history, UiOptions options, SystemClipboard clipboard, MouseInput mouse, DiffingTerminal screen, Attention attention, WindowTitle title) : ReactiveViewModel
 {
     public SystemClipboard Clipboard { get; } = clipboard;
     public MouseInput Mouse { get; } = mouse;
     public DiffingTerminal Screen { get; } = screen;
     public Attention Attention { get; } = attention;
+    public WindowTitle Title { get; } = title;
     public Workspace Work { get; } = work;
     public PromptHistory History { get; } = history;
     public UiOptions Options { get; } = options;
@@ -54,6 +55,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
     private (int Width, int Height) _size;
 
     private ChatTab Tab => _tabs[_active];
+    private ChatTab? _done;   // has just finished, and no key was pressed since
     private PromptHistory History => ViewModel.History;
 
     protected override void OnBound()
@@ -63,7 +65,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
         ViewModel.Input.OfType<IInputEvent, MouseScrollEvent>().Subscribe(wheel =>
         {
             var up = wheel.Delta > 0;
-            ViewModel.Attention.Seen();
+            Seen();
             _selection.Clear();
             if (Tab.Picker is not null) Tab.Picker.Move(up ? -1 : 1);
             else if (Tab.Diff is not null) Tab.Diff.ScrollBy(up ? -3 : 3);
@@ -167,6 +169,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             ViewModel.Footer.Value = _notice ?? tab.Footer;
             ViewModel.Context.Value = (tab.Sessions.Current ?? "", tab.Model);
         }
+        ShowTitle();
         ViewModel.RequestRedraw();
     }
 
@@ -209,9 +212,20 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
     // ── Mouse ───────────────────────────────────────────────────────────────
 
     // Called on the input thread, in order.
-    private void OnPointer(Pointer pointer) => Post(() =>
+    /// <summary>The user is here.</summary>
+    private void Seen()
     {
         ViewModel.Attention.Seen();
+        if (_done is null) return;
+        _done = null;
+        ShowTitle();
+    }
+
+    private void ShowTitle() => ViewModel.Title.Show(_tabs, Tab, _done is { } done && _tabs.Contains(done) ? done : null);
+
+    private void OnPointer(Pointer pointer) => Post(() =>
+    {
+        Seen();
         switch (pointer.Kind)
         {
             case PointerKind.Press:
@@ -305,6 +319,8 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
             if (tab.Client.IsBusy) return;
             TakeBack(tab);
         }
+        _done = tab;
+        ShowTitle();
         ViewModel.Attention.Call();
     }
 
@@ -322,7 +338,7 @@ public sealed class ChatPage : ReactivePage<ChatViewModel>, ITabHost
 
     private void OnKey(ConsoleKeyInfo key)
     {
-        ViewModel.Attention.Seen();
+        Seen();
         var (tab, client, input) = (Tab, Tab.Client, Tab.Input);
         var ctrl = key.Modifiers.HasFlag(ConsoleModifiers.Control);
 

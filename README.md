@@ -79,6 +79,10 @@ messages are not sent: they come back to the message box.
 When an agent finishes or waits for an approval and you seem to be elsewhere, the terminal makes its sound, and on
 Windows its taskbar button flashes. `CSAGENT_TUI_ALERT=off` turns this off.
 
+The title of the terminal's tab also tells the state: `● web` while the agent works, `! web` when it waits for an
+approval, `✓ web` when it has finished. With several agents, the most pressing state is shown. The title there was before
+comes back when you quit.
+
 ### History
 
 The last 500 messages are kept from one run to the next, in plain text, in `%APPDATA%\csagent-tui\history.jsonl`

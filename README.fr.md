@@ -79,6 +79,10 @@ une erreur, les messages en attente ne sont pas envoyés : ils reviennent dans l
 Quand un agent a fini ou attend une autorisation et que vous semblez être ailleurs, le terminal émet son signal sonore et,
 sous Windows, son bouton clignote dans la barre des tâches. `CSAGENT_TUI_ALERT=off` désactive cela.
 
+Le titre de l'onglet du terminal indique aussi l'état : `● web` pendant que l'agent travaille, `! web` quand il attend une
+autorisation, `✓ web` quand il a fini. Avec plusieurs agents, c'est l'état le plus pressant qui s'affiche. Le titre
+d'avant revient quand vous quittez.
+
 ### Historique
 
 Les 500 derniers messages sont gardés d'un lancement à l'autre, en clair, dans `%APPDATA%\csagent-tui\history.jsonl`
